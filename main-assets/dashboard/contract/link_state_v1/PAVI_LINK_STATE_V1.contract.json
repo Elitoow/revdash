@@ -1,0 +1,37 @@
+{
+  "contractId": "PAVI-LINK-STATE-1.0",
+  "dependsOn": "PAVI-TELEMETRY-1.0",
+  "states": [
+    "CONNECTING",
+    "ONLINE",
+    "STALE",
+    "OFFLINE",
+    "RECOVERING"
+  ],
+  "timing": {
+    "staleAfterMs": 550,
+    "holdLastGoodMs": 1100,
+    "offlineAfterMs": 3200,
+    "offlineAtSinceLastGoodMs": 3750,
+    "displayHoldExpiresSinceLastGoodMs": 1650,
+    "startupGoodFrames": 2,
+    "recoveryGoodFrames": 3,
+    "pollPeriodMs": 200,
+    "stateTickMs": 100
+  },
+  "semantics": {
+    "CONNECTING": "No stable usable Speeduino stream established yet.",
+    "ONLINE": "Stable contract-valid frames with wire online.",
+    "STALE": "Previously usable stream is no longer fresh. Last-good display is bounded.",
+    "OFFLINE": "Link unavailable beyond bounded timeout, or explicit offline before any usable frame.",
+    "RECOVERING": "Usable frames returned after STALE/OFFLINE but stability count is not complete.",
+    "httpFailure": "Does not immediately force OFFLINE; age-based timing applies.",
+    "contractReject": "Does not refresh last-good time and does not immediately erase a stable stream.",
+    "wireOnlineFalse": "Explicitly indicates ESP32 reachable but Speeduino stream unavailable."
+  },
+  "displayPolicy": {
+    "holdLastGoodThroughMs": 1650,
+    "afterHold": "Mask live telemetry to unavailable/zero-safe display while retaining diagnostics.",
+    "recovering": "Fresh recovery values may be shown but status remains non-ONLINE until 3 consecutive good frames."
+  }
+}

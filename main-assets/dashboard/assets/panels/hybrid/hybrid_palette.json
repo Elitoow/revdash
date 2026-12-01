@@ -1,0 +1,13 @@
+{
+  "background": "#05090E",
+  "surface": "#0D1820",
+  "surface_deep": "#040A0F",
+  "line": "#2F4D60",
+  "text": "#F4F7FA",
+  "muted": "#91A1B5",
+  "accent": "#20B8FF",
+  "normal": "#00E65A",
+  "warning": "#FFC12C",
+  "critical": "#FF343D",
+  "needle": "#EEF7FC"
+}

@@ -1,0 +1,899 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+ <link rel="icon" type="image/svg+xml" href="../../favicon.svg">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="theme-color" content="#0b1118">
+<title>RevDash — Simulated Dashboard</title>
+<style>
+:root{
+ --app:#0c1219;--bar:#0e151d;--line:#293746;--text:#f4f7fa;--muted:#92a1b0;
+ --cyan:#20b8ff;--blue:#249ee7;--green:#00e65a;--amber:#ffc12c;--red:#ff343d;
+ --chromeTop:92px;--navH:64px;--theme-accent:#f0a21a;--theme-accent2:#ffd166;--theme-line:#3c5362;--theme-surface:#09131b;--theme-text:#f1f4f6;--theme-muted:#8c9ba8;--theme-danger:#ef4a43;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{width:100%;height:100%;margin:0;overflow:hidden;background:#05080b;color:var(--text);font-family:"Segoe UI",Arial,sans-serif}
+#app{width:100%;height:100vh;height:100dvh;display:grid;grid-template-rows:var(--chromeTop) 1fr var(--navH);background:#080d13}
+#topbar{
+ background:#101720;border-bottom:1px solid #263442;
+ display:grid;grid-template-columns:260px 300px 1fr 450px;align-items:center;gap:18px;padding:10px 24px
+}
+#appName{font-weight:900;font-size:26px;letter-spacing:.3px}
+#sourceBox b{display:block;font-size:15px} #sourceBox span{display:block;color:#00e65a;font-size:13px;font-weight:800;margin-top:5px}
+#panelInfo{text-align:center;color:#ffd119;font-size:13px;font-weight:850;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#topTools{display:flex;justify-content:flex-end;gap:8px}
+.observerLine{color:#9cacbb;font-size:11px;font-weight:800;letter-spacing:.35px;margin-top:3px}
+.topbtn{background:#15202c;border:1px solid #405267;color:#fff;padding:11px 18px;border-radius:0;font-size:13px;font-weight:850;cursor:pointer}
+#content{min-height:0;position:relative;background:#030609;overflow:hidden;padding:10px 14px}
+#stageViewport{position:absolute;inset:10px 14px;overflow:hidden;background:#020406}
+#stage{position:absolute;left:50%;top:50%;width:1920px;height:1080px;transform-origin:center center}
+#dash{display:block;width:1920px;height:1080px;background:#020406;filter:var(--dash-filter,none);transition:filter .18s ease}
+#nav{display:flex;gap:7px;padding:9px 22px;background:#111821;border-top:1px solid #293746;overflow-x:auto;scrollbar-width:none}
+#nav::-webkit-scrollbar{display:none}
+.navbtn{min-width:95px;border:1px solid #43576c;background:#15202c;color:#fff;padding:10px 15px;font-size:12px;font-weight:850;cursor:pointer}
+.navbtn.active{border:2px solid #24b8e0;background:#173148;color:#fff}.navbtn.favorite{border-color:#ffc12c}
+#miniTools{position:absolute;right:23px;top:18px;z-index:15;display:flex;gap:5px}
+.mini{background:#101922df;border:1px solid #415166;color:#fff;border-radius:8px;padding:7px 10px;font-size:10px;font-weight:850}
+.mini.green{color:#26f080;border-color:#1a6b45}
+#statusFloat{position:absolute;right:28px;top:83px;width:290px;z-index:12;border:2px solid #00e65a;border-radius:16px;background:#080d12ed;padding:13px 18px;display:none}
+#statusFloat.show{display:block}#statusFloat.offline{border-color:#ff343d}#statusFloat b{font-size:19px}#statusFloat small{display:block;margin-top:7px;color:#aeb9c4}
+.drawer{position:fixed;right:0;top:0;bottom:0;width:min(460px,95vw);background:#0d141c;border-left:1px solid #344554;z-index:60;transform:translateX(105%);transition:.2s;display:grid;grid-template-rows:auto 1fr}
+.drawer.open{transform:none}.dhead{padding:14px;display:flex;justify-content:space-between;border-bottom:1px solid #2a3946}.dbody{padding:14px;overflow:auto}
+.btn{border:1px solid #405267;background:#17222d;color:#fff;padding:8px 11px;font-size:10px;font-weight:800;cursor:pointer}
+.setting{padding:10px 0;border-bottom:1px solid #293642}.setting label{display:flex;justify-content:space-between;gap:12px;color:#a5b0bb;font-size:11px}.setting input,.setting select{background:#101820;color:#fff;border:1px solid #384858;padding:7px;max-width:250px}
+.refgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px}.refgrid img{width:100%;border:1px solid #344555}
+#appDrawer{z-index:70}
+.appNav{display:grid;gap:8px}.appNav button{width:100%;text-align:left;padding:12px 14px;background:#15202c;border:1px solid #405267;color:#fff;font-weight:850;cursor:pointer}.appNav button.active{border-color:#20b8ff;color:#20b8ff}.appNav small{display:block;color:#8fa0b0;font-weight:600;margin-top:3px}
+#themeSelect{min-width:178px}
+body[data-theme="orbit"]{--dash-filter:saturate(.72) brightness(1.04)}
+body[data-theme="clean"]{--dash-filter:grayscale(.12) saturate(.78)}
+body[data-theme="dark-race"]{--dash-filter:contrast(1.08) saturate(1.08)}
+body[data-theme="technical"] #topbar,body[data-theme="technical"] #nav{border-color:#5b4525}
+body[data-theme="technical"] .navbtn.active{border-color:var(--theme-accent);background:#322713}
+body[data-theme="orbit"] #topbar,body[data-theme="orbit"] #nav{background:#15181d}
+body[data-theme="performance"] .navbtn.active{border-color:var(--theme-accent);background:#073b3b}
+body[data-theme="clean"] .navbtn.active{border-color:var(--theme-accent);background:#1a2a37}
+body[data-theme="dark-race"] .navbtn.active{border-color:var(--theme-accent);background:#352016}
+#toast{position:fixed;left:50%;bottom:76px;transform:translate(-50%,15px);opacity:0;background:#17212c;border:1px solid #3c4b5b;border-radius:999px;padding:9px 14px;font-size:10px;font-weight:800;transition:.18s;z-index:90}
+#toast.show{opacity:1;transform:translate(-50%,0)}
+@media(max-width:1050px){#topbar{grid-template-columns:230px 240px 1fr 310px;padding:8px 12px;gap:8px}.topbtn{padding:9px 10px;font-size:11px}#appName{font-size:22px}}
+@media(max-width:600px){#app{grid-template-rows:auto minmax(0,1fr) var(--navH)}#topbar{min-width:0;grid-template-columns:minmax(0,1fr) 168px;grid-template-rows:auto auto;gap:5px;padding:6px 8px}#appName{min-width:0;font-size:16px;line-height:1.1}#appName .observerLine{font-size:7px;white-space:normal;line-height:1.15}#sourceBox{min-width:0;font-size:8px;white-space:normal;line-height:1.2}#sourceBox span{font-size:8px}#panelInfo{display:none}#topTools{grid-column:2;grid-row:1 / span 2;display:flex;flex-wrap:wrap;justify-content:flex-end;gap:4px;max-width:168px}.topbtn{padding:6px 7px;font-size:8px;white-space:nowrap}#content{min-width:0;min-height:0;width:100%}#stageViewport{inset:4px}#nav{padding:6px 8px;gap:5px}.navbtn{min-width:82px;padding:8px 10px;font-size:10px}#miniTools{right:10px;top:8px}.mini{padding:5px 7px;font-size:8px}}
+</style>
+</head>
+<body>
+<div id="app">
+ <header id="topbar">
+   <div id="appName">RevDash<div class="observerLine">SIMULATED TELEMETRY • READ ONLY</div></div>
+   <div id="sourceBox"><b>FONTE: <span id="srcText" style="display:inline;color:#fff">DEMO</span> • EXCLUSIVA</b><span id="frameText">● SIMULADO • 0 FRAMES</span></div>
+   <div id="panelInfo">PAINEL: OEM • FAVORITO: DIGITAL • RPM MAX: 8000 • FILTRO: BALANCEADO</div>
+   <div id="topTools"><button id="appBtn" class="topbtn">MENU</button><button id="fullBtn" class="topbtn">TELA CHEIA [F11]</button><button id="configBtn" class="topbtn">CONFIG [F2]</button><button id="favBtn" class="topbtn">★ FAVORITO: DIGITAL</button></div>
+ </header>
+ <main id="content">
+   <div id="stageViewport"><div id="stage"><canvas id="dash" width="1920" height="1080"></canvas></div></div>
+   <div id="miniTools"><span id="modeBtn" class="mini">DEMO · SIMULATED</span><span class="mini green">READ ONLY</span><button id="refBtn" class="mini">REF</button></div>
+   <div id="statusFloat"><b id="sfTitle">SIMULADO</b><small id="sfMeta">0 ms • 0 ms LAT • 0.0% LOSS</small></div>
+ </main>
+ <footer id="nav"></footer>
+</div>
+
+<aside id="configDrawer" class="drawer"><div class="dhead"><b>CONFIGURAÇÃO DO DASH</b><button class="btn" data-close="configDrawer">FECHAR</button></div><div class="dbody">
+ <div class="setting"><label>Suavização <select id="smooth"><option value="off">Desligada</option><option value="fast">Rápida</option><option value="balanced">Balanceada</option><option value="smooth">Suave</option></select></label></div>
+ <div class="setting"><label>RPM máximo <select id="rpmmax"><option>6000</option><option selected>8000</option><option>9000</option></select></label></div>
+ <div class="setting"><label>Overlay de telemetria simulada <input id="overlay" type="checkbox" checked></label></div>
+ <div class="setting"><label>Tema visual <select id="themeSelect">
+   <option value="technical">PAVI Technical</option>
+   <option value="orbit">PAVI Orbit</option>
+   <option value="performance">PAVI Performance</option>
+   <option value="clean">PAVI Clean</option>
+   <option value="dark-race">PAVI Dark Race</option>
+ </select></label><small id="themeDescription" style="display:block;color:#8fa0b0;margin-top:6px">Mosaico técnico, âmbar e instrumentação de ECU.</small></div>
+ <div class="setting"><button id="saveCfg" class="btn">SALVAR</button></div>
+ <p style="font-size:10px;color:#8ea0b2">DEMO exclusiva com telemetria simulada. Esta distribuição não se conecta a ECU, PFW Bridge ou dispositivos externos.</p>
+ </div></aside>
+
+<aside id="refDrawer" class="drawer"><div class="dhead"><b>REFERÊNCIAS VISUAIS DO USUÁRIO</b><button class="btn" data-close="refDrawer">FECHAR</button></div><div class="dbody"><div class="refgrid">
+ <div><div style="font-size:10px;margin-bottom:5px">OEM</div><div class="referenceMissing" style="width:100%;min-height:80px;display:grid;place-items:center;border:1px dashed #405267;color:#92a1b0;font-size:11px;text-align:center">Imagem de referência não veio no pacote recuperado</div></div>
+ <div><div style="font-size:10px;margin-bottom:5px">HYBRID</div><div class="referenceMissing" style="width:100%;min-height:80px;display:grid;place-items:center;border:1px dashed #405267;color:#92a1b0;font-size:11px;text-align:center">Imagem de referência não veio no pacote recuperado</div></div>
+ <div><div style="font-size:10px;margin-bottom:5px">DIGITAL</div><div class="referenceMissing" style="width:100%;min-height:80px;display:grid;place-items:center;border:1px dashed #405267;color:#92a1b0;font-size:11px;text-align:center">Imagem de referência não veio no pacote recuperado</div></div>
+ <div><div style="font-size:10px;margin-bottom:5px">MODULAR</div><div class="referenceMissing" style="width:100%;min-height:80px;display:grid;place-items:center;border:1px dashed #405267;color:#92a1b0;font-size:11px;text-align:center">Imagem de referência não veio no pacote recuperado</div></div>
+ </div></div></aside>
+<aside id="appDrawer" class="drawer"><div class="dhead"><b>RevDash tools</b><button class="btn" data-close="appDrawer">FECHAR</button></div><div class="dbody"><div class="appNav">
+ <button data-appnav="dashboard">Dashboard<small>HMI fixa / modos OEM, HYBRID, DIGITAL e MODULAR</small></button>
+ <button data-appnav="tune">Tune<small>Somente leitura nesta versão; runtime write bloqueado</small></button>
+ <button data-appnav="logs">Logs<small>Histórico local de telemetria</small></button>
+ <button data-appnav="profiles">Profiles<small>UI disponível; backend de perfil não validado</small></button>
+ <button data-appnav="diagnostics">Diagnostics<small>Link, contrato, firmware e saúde</small></button>
+ <button data-appnav="setup">Setup / Settings<small>Orientação, segurança e estado observer</small></button>
+ </div><div class="notice" style="margin-top:16px">DEMO · Telemetria simulada. Nenhuma conexão ou comando automotivo está disponível nesta distribuição.</div></div></aside>
+<aside id="sectionDrawer" class="drawer"><div class="dhead"><b id="sectionTitle">RevDash</b><button class="btn" data-close="sectionDrawer">FECHAR</button></div><div class="dbody"><div id="sectionBody"></div></div></aside>
+ <div id="toast"></div>
+
+<script src="contract/link_state_v1/PAVI_LINK_STATE_V1.core.js"></script>
+<script>
+(()=>{
+'use strict';
+const C=document.getElementById('dash'),g=C.getContext('2d'),$=id=>document.getElementById(id);
+const N=(v,d=0)=>Number.isFinite(+v)?+v:d,F=(v,d=0)=>Number.isFinite(+v)?(+v).toFixed(d).replace('.',','):'—',clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const THEMES={
+ technical:{label:'PAVI Technical',description:'Mosaico técnico, âmbar e instrumentação de ECU.',accent:'#f0a21a',accent2:'#ffd166',surface:'#09131b',line:'#3c5362',text:'#f1f4f6',muted:'#8c9ba8',danger:'#ef4a43',filter:'none'},
+ orbit:{label:'PAVI Orbit',description:'Núcleo RPM central, premium e com baixa poluição visual.',accent:'#e0a84a',accent2:'#f5d38b',surface:'#11151a',line:'#46515d',text:'#f7f7f5',muted:'#9aa2aa',danger:'#dd6258',filter:'saturate(.72) brightness(1.04)'},
+ performance:{label:'PAVI Performance',description:'Leitura rápida, turquesa/verde e foco esportivo.',accent:'#19d8c5',accent2:'#58f3cf',surface:'#061719',line:'#237f84',text:'#f6ffff',muted:'#91b9bd',danger:'#ff4b55',filter:'none'},
+ clean:{label:'PAVI Clean',description:'Instrumentação limpa, sóbria e altamente legível.',accent:'#56a9e8',accent2:'#a8d8ff',surface:'#101820',line:'#4b5e6d',text:'#f5f7f8',muted:'#a3afb8',danger:'#d95d62',filter:'grayscale(.12) saturate(.78)'},
+ 'dark-race':{label:'PAVI Dark Race',description:'Preto profundo, compacto e agressivo com acentos controlados.',accent:'#f0782b',accent2:'#ffb04f',surface:'#080a0c',line:'#4c3a32',text:'#fff4ea',muted:'#9d918a',danger:'#ef3e32',filter:'contrast(1.08) saturate(1.08)'}
+};
+let activeTheme='technical';
+try{activeTheme=localStorage.getItem('pavi-dash-theme')||'technical'}catch(e){}
+if(!THEMES[activeTheme])activeTheme='technical';
+const T=()=>THEMES[activeTheme];
+function applyTheme(){document.body.dataset.theme=activeTheme;document.documentElement.style.setProperty('--theme-accent',T().accent);document.documentElement.style.setProperty('--theme-accent2',T().accent2);document.documentElement.style.setProperty('--theme-line',T().line);document.documentElement.style.setProperty('--theme-surface',T().surface);document.documentElement.style.setProperty('--theme-text',T().text);document.documentElement.style.setProperty('--theme-muted',T().muted);document.documentElement.style.setProperty('--theme-danger',T().danger);let s=$('themeSelect');if(s)s.value=activeTheme;let d=$('themeDescription');if(d)d.textContent=T().description;draw();syncChrome()}
+const panels=[['oem','OEM'],['hybrid','HYBRID'],['digital','DIGITAL'],['legacy3','LEG V3'],['legacy2','LEG V2'],['sport','SPORT'],['eco','ECO']];
+let panel='oem',raw={},state={},lastGood={},lastOk=0,latency=0,frameCounter=0;
+const demo=true;
+let cfg={smooth:'balanced',rpmMax:8000,major:1000,minor:200,speedMax:240,speedMajor:20,shiftStart:5800,yellow:6500,redline:7200,overlay:true};
+try{const saved=JSON.parse(localStorage.getItem('pavi-h56-b1c-auto-reconnect-v1')||'{}');for(const key of ['smooth','rpmMax','overlay'])if(Object.prototype.hasOwnProperty.call(saved,key))cfg[key]=saved[key]}catch(e){}
+const linkSm=PaviLinkStateV1.create({
+ staleAfterMs:cfg.staleAfterMs,
+ holdLastGoodMs:cfg.holdLastGoodMs,
+ offlineAfterMs:cfg.offlineAfterMs,
+ startupGoodFrames:cfg.startupGoodFrames,
+ recoveryGoodFrames:cfg.recoveryGoodFrames
+},Date.now());
+let linkState=demo?'SIMULATED':linkSm.status;
+let linkSnap=PaviLinkStateV1.snapshot(linkSm,Date.now());
+let linkLastRenderedState=linkState,linkLastHold=linkSnap.holdLastGood;
+let reconnectDiag={pollAttempts:0,httpFailures:0,requestTimeouts:0,bridgeResets:0,sequenceDiscontinuities:0,reconnectTransitions:0,recoveries:0};
+let pollInFlight=false,lastBridgeUptimeMs=null,lastSequence=null,lastObservedLinkState=linkState,pollTimer=null;
+function isUint32Wrap(prev,cur){return prev>0xF0000000&&cur<0x0FFFFFFF}
+function noteLinkTransition(){
+ if(lastObservedLinkState!==linkState){
+   reconnectDiag.reconnectTransitions++;
+   lastObservedLinkState=linkState;
+ }
+ reconnectDiag.recoveries=linkSnap&&Number.isFinite(linkSnap.recoveries)?linkSnap.recoveries:reconnectDiag.recoveries;
+}
+function inspectDiscontinuity(d,now){
+ let reason='';
+ if(lastBridgeUptimeMs!==null && Number.isFinite(d.uptimeMs) && d.uptimeMs<lastBridgeUptimeMs){
+   reconnectDiag.bridgeResets++;reason='BRIDGE_REBOOT';
+ }
+ if(lastSequence!==null && Number.isInteger(d.sequence) && d.sequence<lastSequence && !isUint32Wrap(lastSequence,d.sequence)){
+   reconnectDiag.sequenceDiscontinuities++;reason=reason||'SEQUENCE_REGRESSION';
+ }
+ lastBridgeUptimeMs=Number.isFinite(d.uptimeMs)?d.uptimeMs:lastBridgeUptimeMs;
+ lastSequence=Number.isInteger(d.sequence)?d.sequence:lastSequence;
+ if(reason){
+   linkSnap=PaviLinkStateV1.discontinuity(linkSm,now,reason);
+   linkState=linkSnap.status;
+   noteLinkTransition();
+ }
+ return reason;
+}
+function nextPollDelay(){
+ if(demo)return 200;
+ if(linkState==='OFFLINE')return cfg.offlineRetryMs;
+ if(linkState==='RECOVERING'||linkState==='CONNECTING')return cfg.recoveringRetryMs;
+ return 200;
+}
+function scheduleNextPoll(){
+ clearTimeout(pollTimer);
+ pollTimer=setTimeout(async()=>{await poll();scheduleNextPoll()},nextPollDelay());
+}
+
+
+try{let p=localStorage.getItem('pavi-h56-panel');if(p&&panels.some(x=>x[0]===p))panel=p}catch(e){}
+const requestedPanel=new URLSearchParams(location.search).get('panel');if(['workshop','datalog','modular'].includes(requestedPanel)||panels.some(x=>x[0]===requestedPanel))panel=requestedPanel;
+const imgs={};
+function I(k,p){let i=new Image();i.src=p;imgs[k]=i;return i}
+const ao='assets/panels/oem/',ah='assets/panels/hybrid/',ad='assets/panels/digital/';
+[
+['o_bg',ao+'oem_background.png'],['o_shell',ao+'oem_cluster_shell.png'],['o_head',ao+'oem_header_shell.png'],['o_shift',ao+'oem_shift_housing.png'],['o_logo',ao+'oem_logo_plate.png'],
+['o_mface',ao+'oem_main_gauge_face.png'],['o_mring',ao+'oem_main_gauge_ring.png'],['o_mneedle',ao+'oem_main_needle.png'],['o_mhub',ao+'oem_main_hub.png'],
+['o_sface',ao+'oem_small_gauge_face.png'],['o_sring',ao+'oem_small_gauge_ring.png'],['o_sneedle',ao+'oem_small_needle.png'],['o_shub',ao+'oem_small_hub.png'],
+['o_cf',ao+'oem_center_display_frame.png'],['o_cs',ao+'oem_center_display_surface.png'],['o_bottom',ao+'oem_bottom_card_frame.png'],['o_footer',ao+'oem_footer_strip.png'],['o_glass',ao+'oem_glass_overlay.png'],['o_vig',ao+'oem_vignette.png'],['o_status',ao+'oem_status_chip.png'],
+['o_loff',ao+'oem_shift_led_off.png'],['o_lg',ao+'oem_shift_led_green.png'],['o_ly',ao+'oem_shift_led_yellow.png'],['o_lr',ao+'oem_shift_led_red.png'],
+['h_bg',ah+'hybrid_background.png'],['h_shell',ah+'hybrid_panel_shell.png'],['h_head',ah+'hybrid_header_shell.png'],['h_shift',ah+'hybrid_shift_housing.png'],['h_logo',ah+'hybrid_logo_plate.png'],
+['h_face',ah+'hybrid_tach_face.png'],['h_ring',ah+'hybrid_tach_ring.png'],['h_needle',ah+'hybrid_needle.png'],['h_hub',ah+'hybrid_hub.png'],['h_speed',ah+'hybrid_speed_surface.png'],['h_gr',ah+'hybrid_gear_ring.png'],['h_gs',ah+'hybrid_gear_surface.png'],
+['h_cp',ah+'hybrid_card_primary.png'],['h_c2',ah+'hybrid_card_secondary.png'],['h_bottom',ah+'hybrid_bottom_strip.png'],['h_footer',ah+'hybrid_footer_strip.png'],['h_status',ah+'hybrid_status_chip.png'],['h_gl',ah+'hybrid_glass_sweep_left.png'],['h_gright',ah+'hybrid_glass_sweep_right.png'],
+['h_loff',ah+'hybrid_shift_led_off.png'],['h_lg',ah+'hybrid_shift_led_green.png'],['h_ly',ah+'hybrid_shift_led_yellow.png'],['h_lr',ah+'hybrid_shift_led_red.png'],
+['d_bg',ad+'digital_background.png'],['d_shell',ad+'digital_panel_shell.png'],['d_head',ad+'digital_header_shell.png'],['d_gl',ad+'digital_glass_sweep_left.png'],['d_gr',ad+'digital_glass_sweep_right.png'],
+].forEach(x=>I(x[0],x[1]));
+
+function img(k,x,y,w,h,a=1){let i=imgs[k];if(i&&i.complete&&i.naturalWidth){g.save();g.globalAlpha=a;g.drawImage(i,x,y,w,h);g.restore()}}
+function txt(t,x,y,s,c='#fff',w='700',align='left'){g.save();g.fillStyle=c;g.font=`${w} ${s}px "Segoe UI"`;g.textAlign=align;g.textBaseline='top';g.fillText(String(t),x,y);g.restore()}
+function center(t,x,y,w,h,s,c='#fff',wt='700'){g.save();g.fillStyle=c;g.font=`${wt} ${s}px "Segoe UI"`;g.textAlign='center';g.textBaseline='middle';g.fillText(String(t),x+w/2,y+h/2);g.restore()}
+function line(x1,y1,x2,y2,c='#fff',w=1){g.save();g.strokeStyle=c;g.lineWidth=w;g.beginPath();g.moveTo(x1,y1);g.lineTo(x2,y2);g.stroke();g.restore()}
+function rr(x,y,w,h,r,fill,stroke,lw=1){g.beginPath();g.roundRect(x,y,w,h,r);if(fill){g.fillStyle=fill;g.fill()}if(stroke){g.strokeStyle=stroke;g.lineWidth=lw;g.stroke()}}
+function ang(v,min,max,start=135,sweep=270){return (start+clamp((N(v)-min)/(max-min),0,1)*sweep)*Math.PI/180}
+function gear(){let x=Math.round(N(state.gear));return x>0&&x<10?String(x):'N'}
+function normal(){return demo?!!state.online:linkState==='ONLINE'}
+function ecuStatusText(){
+ if(demo)return 'ECU ONLINE';
+ return linkState==='CONNECTING'?'ECU CONECTANDO':
+        linkState==='ONLINE'?'ECU ONLINE':
+        linkState==='STALE'?'ECU STALE':
+        linkState==='RECOVERING'?'ECU RECUPERANDO':'ECU OFFLINE';
+}
+function footerStatusText(){
+ if(demo)return 'NORMAL';
+ return linkState==='ONLINE'?'NORMAL':
+        linkState==='CONNECTING'?'CONECTANDO':
+        linkState==='STALE'?'STALE':
+        linkState==='RECOVERING'?'RECUPERANDO':'OFFLINE';
+}
+function ecuStatusColor(){
+ if(demo||linkState==='ONLINE')return '#00e65a';
+ if(linkState==='CONNECTING'||linkState==='RECOVERING')return '#ffc12c';
+ if(linkState==='STALE')return '#ff9818';
+ return '#ff343d';
+}
+function maskedTelemetry(base){
+ const m=Object.assign({},base||{});
+ for(const k of ['rpm','map','boost','tps','rawTpsV','afr','clt','iat','battery','speed','load','advance','injMs','dwellMs'])m[k]=NaN;
+ m.gear=0;m.running=false;m.sync=false;m.injectors=false;m.ignition=false;m.fan=false;m.online=false;
+ return m;
+}
+function applyLinkState(now=Date.now()){
+ if(demo){linkState='SIMULATED';linkSnap={status:'SIMULATED',ageMs:0,holdLastGood:true,displayExpired:false,lastReason:'DEMO'};state.online=true;return linkSnap}
+ linkSnap=PaviLinkStateV1.tick(linkSm,now);linkState=linkSnap.status;
+ raw.linkState=linkState;raw.linkAgeMs=linkSnap.ageMs;raw.holdLastGood=linkSnap.holdLastGood;raw.linkReason=linkSnap.lastReason;
+ if(linkSnap.displayExpired && (linkState==='STALE'||linkState==='OFFLINE'))state=maskedTelemetry(lastGood);
+ state.online=linkState==='ONLINE';
+ return linkSnap;
+}
+function observeLink(event,now=Date.now()){
+ if(demo)return applyLinkState(now);
+ linkSnap=PaviLinkStateV1.observe(linkSm,event,now);linkState=linkSnap.status;
+ noteLinkTransition();
+ raw.linkState=linkState;raw.linkAgeMs=linkSnap.ageMs;raw.holdLastGood=linkSnap.holdLastGood;raw.linkReason=linkSnap.lastReason;
+ return applyLinkState(now);
+}
+function alpha(){return cfg.smooth==='off'?1:cfg.smooth==='fast'?.58:cfg.smooth==='smooth'?.16:.32}
+function resize(){let r=$('stageViewport').getBoundingClientRect(),s=Math.min(r.width/1920,r.height/1080);$('stage').style.transform=`translate(-50%,-50%) scale(${s})`}
+addEventListener('resize',resize);resize();
+
+function nav(){let n=$('nav');n.innerHTML='';panels.forEach(([id,label])=>{let b=document.createElement('button');b.className='navbtn'+(id===panel?' active':'')+(id==='digital'?' favorite':'');b.textContent=label;b.onclick=()=>{panel=id;localStorage.setItem('pavi-h56-panel',id);nav();draw();syncChrome()};n.appendChild(b)})}
+nav();
+
+function gaugeTicks(cx,cy,width,min,max,major,minor,redline,labelDiv=1,main=true){
+ let count=Math.max(1,Math.min(240,Math.round((max-min)/minor))), majorEvery=Math.max(1,Math.round(major/minor));
+ let ro=width*.455,riM=width*.385,riN=width*.420;
+ for(let i=0;i<=count;i++){let v=min+(max-min)*i/count,a=ang(v,min,max),maj=i%majorEvery===0||i===count,ri=maj?riM:riN,c=v>=redline?'#ff343d':'#eef3f7';line(cx+Math.cos(a)*ri,cy+Math.sin(a)*ri,cx+Math.cos(a)*ro,cy+Math.sin(a)*ro,c,maj?3.5:1.55)}
+ if(main&&redline<=max){let a0=ang(redline,min,max),a1=ang(max,min,max);g.save();g.strokeStyle='#ff343d';g.lineWidth=10;g.beginPath();g.arc(cx,cy,width/2-20,a0,a1);g.stroke();g.restore()}
+ for(let v=min;v<=max+.001;v+=major){let a=ang(v,min,max),r=width*.325,lab=Math.round(v/labelDiv);center(lab,cx+Math.cos(a)*r-35,cy+Math.sin(a)*r-22,70,44,main?30:14,v>=redline?'#ff343d':'#fff','800')}
+}
+
+function smallTicks(cx,cy,width,min,max,redline){
+ let minor=Math.max(.2,(max-min)/20),count=Math.max(1,Math.min(240,Math.round((max-min)/minor)));
+ let ro=width*.455,riM=width*.385,riN=width*.420;
+ for(let i=0;i<=count;i++){
+   let raw=min+(max-min)*i/count,a=ang(raw,min,max),major=(i%5===0||i===count),ri=major?riM:riN,c=raw>=redline?'#ff343d':'#e1e8ee';
+   line(cx+Math.cos(a)*ri,cy+Math.sin(a)*ri,cx+Math.cos(a)*ro,cy+Math.sin(a)*ro,c,major?3.5:1.55);
+ }
+ [[min,String(Math.round(min*100)/100).replace('.',',')],
+  [(min+max)/2,String(Math.round(((min+max)/2)*100)/100).replace('.',',')],
+  [max,String(Math.round(max*100)/100).replace('.',',')]].forEach(p=>{
+   let a=ang(p[0],min,max),r=width*.31;
+   center(p[1],cx+Math.cos(a)*r-24,cy+Math.sin(a)*r-15,48,30,14,'#e8eef2','800');
+ });
+}
+function oemSoftGlass(){
+ g.save();
+ g.beginPath();g.roundRect(18,120,1884,878,34);g.clip();
+
+ let lg=g.createLinearGradient(220,118,760,990);
+ lg.addColorStop(0,'rgba(255,255,255,0.141)');
+ lg.addColorStop(1,'rgba(255,255,255,0)');
+ g.fillStyle=lg;
+ g.beginPath();g.moveTo(220,118);g.lineTo(500,118);g.lineTo(760,990);g.lineTo(560,990);g.closePath();g.fill();
+
+ let rg=g.createLinearGradient(1680,118,1210,990);
+ rg.addColorStop(0,'rgba(255,255,255,0.086)');
+ rg.addColorStop(1,'rgba(255,255,255,0)');
+ g.fillStyle=rg;
+ g.beginPath();g.moveTo(1410,118);g.lineTo(1680,118);g.lineTo(1425,990);g.lineTo(1210,990);g.closePath();g.fill();
+ g.restore();
+}
+
+
+function hybridGaugeTicks(cx,cy,width,min,max,major,minor,redline,labelDiv=1){
+ let count=Math.max(1,Math.min(240,Math.round((max-min)/Math.max(.001,minor))));
+ let majorEvery=Math.max(1,Math.round(major/Math.max(.001,minor)));
+ let outer=width*.465,majorInner=width*.385,minorInner=width*.425;
+ for(let i=0;i<=count;i++){
+   let raw=min+(max-min)*i/count,a=ang(raw,min,max),isMajor=(i%majorEvery===0||i===count);
+   let inner=isMajor?majorInner:minorInner,c=raw>=redline?'#ff343d':'#eef4f8';
+   line(cx+Math.cos(a)*inner,cy+Math.sin(a)*inner,cx+Math.cos(a)*outer,cy+Math.sin(a)*outer,c,isMajor?4:1.6);
+ }
+ if(redline<=max){
+   let a0=ang(redline,min,max),a1=ang(max,min,max),r=width/2-20;
+   g.save();g.strokeStyle='#ff343d';g.lineWidth=15;g.beginPath();g.arc(cx,cy,r,a0,a1);g.stroke();g.restore();
+ }
+ for(let raw=min;raw<=max+.001;raw+=major){
+   let a=ang(raw,min,max),r=width*.325,lab=Math.round(raw/labelDiv);
+   center(lab,cx+Math.cos(a)*r-30,cy+Math.sin(a)*r-23,60,46,30,raw>=redline?'#ff343d':'#f7f9fb','800');
+ }
+}
+
+function needle(k,cx,cy,a,scale,pivx,pivy){let i=imgs[k];if(!i||!i.complete||!i.naturalWidth)return;g.save();g.translate(cx,cy);g.rotate(a);let w=i.naturalWidth*scale,h=i.naturalHeight*scale;g.drawImage(i,-w*pivx,-h*pivy,w,h);g.restore()}
+
+function oHeader(){
+ txt('RevDash',72,63,32,'#e8ecf0','italic');txt('PAVI LAB',73,103,13,'#82919e','800');
+ g.fillStyle=ecuStatusColor();g.beginPath();g.arc(465,91,10,0,Math.PI*2);g.fill();txt(ecuStatusText(),490,70,22,ecuStatusColor(),'800');
+ txt('FONTE: DEMO SIMULADO',760,74,17,'#ced7df','400');txt('READ ONLY',1190,73,19,'#00e65a','800');txt('RPM MAX '+cfg.rpmMax,1510,74,17,'#e2b842','800');txt('SW5 PRE7D-C HF1',1622,104,12,'#687888','800');
+ rr(1452,24,430,92,18,'rgba(4,9,12,.94)',ecuStatusColor(),3);
+ g.fillStyle=ecuStatusColor();g.beginPath();g.arc(1489,59,15,0,Math.PI*2);g.fill();
+ txt('SIMULADO',1520,34,22,'#fff','800');
+ txt(F(latency,0)+' ms • '+F(latency,0)+' ms LAT • 0.0% LOSS',1520,70,13,'#d1d9e0','800');
+}
+function lights(prefix,y,diam,gap){
+ let total=10*diam+9*gap,sx=960-total/2,r=N(state.rpm);
+ for(let i=0;i<10;i++){let th=cfg.shiftStart+(cfg.rpmMax-cfg.shiftStart)*i/9,on=r>=th,k=prefix+'_loff';if(on)k=i<4?prefix+'_lg':i<7?prefix+'_ly':prefix+'_lr';img(k,sx+i*(diam+gap),y,diam,diam)}
+}
+function smallO(ringX,ringY,faceX,faceY,val,min,max,red,label,unit,value,accent){
+ img('o_sface',faceX,faceY,240,240);img('o_sring',ringX,ringY,270,270);let cx=faceX+120,cy=faceY+120;
+ smallTicks(cx,cy,240,min,max,red);needle('o_sneedle',cx,cy,ang(val,min,max),.8,24/Math.max(1,imgs.o_sneedle.naturalWidth||100),13/Math.max(1,imgs.o_sneedle.naturalHeight||20));
+ center(label,faceX+35,faceY+65,170,30,17,accent,'800');center(value,faceX+35,faceY+145,170,40,28,'#fff','800');if(unit)center(unit,faceX+55,faceY+185,130,22,13,'#91a1b5','800');img('o_shub',cx-31,cy-31,62,62)
+}
+function digitalWindow(x,y,v,u){rr(x,y,210,72,16,'rgba(2,5,8,.91)','#30404c');center(v,x+8,y+2,194,42,34,'#fff','800');center(u,x+8,y+43,194,20,12,'#91a1b5','800')}
+function drawOEM(){
+ img('o_bg',0,0,1920,1080,.88);img('o_shell',0,0,1920,1080,.96);img('o_head',0,0,1920,190);img('o_shift',590,76,740,110,.9);img('o_logo',42,43,360,94);oHeader();lights('o',102,56,10);
+ smallO(22,250,37,265,state.clt,40,120,105,'CLT','°C',F(state.clt,0),'#20b8ff');
+ smallO(22,520,37,535,state.boost,-1,2,1.5,'BOOST','bar',F(state.boost,2),'#20b8ff');
+ smallO(1628,250,1643,265,state.afr,9,19,20,'AFR','',N(state.afr)<=.1?'—':F(state.afr,1),'#00e65a');
+ smallO(1628,520,1643,535,state.battery,10,16,17,'BATERIA','V',F(state.battery,1),(N(state.battery)<11.5||N(state.battery)>15.2)?'#ff343d':'#00e65a');
+ // exact H5F rectangles
+ const rg={x:185,y:205,w:600,h:600},rf={x:205,y:225,w:560,h:560},sg={x:1135,y:205,w:600,h:600},sf={x:1155,y:225,w:560,h:560};
+ img('o_mface',rf.x,rf.y,rf.w,rf.h);img('o_mring',rg.x,rg.y,rg.w,rg.h);img('o_mface',sf.x,sf.y,sf.w,sf.h);img('o_mring',sg.x,sg.y,sg.w,sg.h);
+ let rcx=rf.x+rf.w/2,rcy=rf.y+rf.h/2,scx=sf.x+sf.w/2,scy=sf.y+sf.h/2;
+ gaugeTicks(rcx,rcy,rf.w,0,cfg.rpmMax,1000,200,cfg.redline,1000,true);gaugeTicks(scx,scy,sf.w,0,cfg.speedMax,20,5,999,1,true);
+ center('RPM x1000',rf.x+158,rf.y+186,244,32,18,'#91a1b5','800');center('km/h',sf.x+176,sf.y+186,208,32,18,'#91a1b5','800');
+ needle('o_mneedle',rcx,rcy,ang(state.rpm,0,cfg.rpmMax),.60,44/Math.max(1,imgs.o_mneedle.naturalWidth||100),24/Math.max(1,imgs.o_mneedle.naturalHeight||30));
+ needle('o_mneedle',scx,scy,ang(state.speed,0,cfg.speedMax),.60,44/Math.max(1,imgs.o_mneedle.naturalWidth||100),24/Math.max(1,imgs.o_mneedle.naturalHeight||30));
+ img('o_mhub',rcx-44,rcy-44,88,88);img('o_mhub',scx-44,scy-44,88,88);
+ digitalWindow(rf.x+175,rf.y+418,F(state.rpm,0),'RPM');digitalWindow(sf.x+175,sf.y+418,F(state.speed,0),'km/h');
+ img('o_cf',805,252,310,470);img('o_cs',826,273,268,428);
+ center('MARCHA',840,286,240,24,14,'#91a1b5','800');center(gear(),840,316,240,128,118,'#fff','800');center(F(state.speed,0),840,458,240,62,48,'#fff','800');center('km/h',840,515,240,24,15,'#91a1b5','800');
+ [['RPM',F(state.rpm,0),844,560],['MAP',F(state.map,0),970,560],['AFR',N(state.afr)<=.1?'—':F(state.afr,1),844,636],['TPS',F(state.tps,0)+'%',970,636]].forEach(x=>{center(x[0],x[2],x[3],100,20,13,'#20b8ff','800');center(x[1],x[2],x[3]+19,100,32,22,'#fff','800')});
+ const labs=['MAP','AVANÇO','INJEÇÃO','CARGA','FRAMES','LATÊNCIA'],vals=[F(state.map,0)+' kPa',F(state.advance,1)+'°',F(state.injMs,2)+' ms',F(state.load,0)+' %',String(raw.validFrames??frameCounter),F(latency,0)+' ms'];
+ for(let i=0;i<6;i++){let x=30+i*310;img('o_bottom',x,868,300,108);txt(labs[i],x+22,882,14,'#20b8ff','800');txt(vals[i],x+22,918,i>=4?25:29,'#fff','800')}
+ img('o_footer',0,998,1920,82);img('o_status',32,1008,220,54);g.fillStyle=ecuStatusColor();g.beginPath();g.arc(61,1035,7,0,Math.PI*2);g.fill();txt(normal()?'NORMAL':'ALERTA',82,1019,18,ecuStatusColor(),'800');txt('REVDASH · SIMULATION  |  OEM  |  '+(raw.quality||'SIMULATED')+'  |  ERROS '+(raw.errorFrames||0),285,1021,15,'#9aaab8','800');txt(new Date().toLocaleTimeString('pt-BR'),1740,1013,22,'#fff','800');oemSoftGlass()
+}
+function hHeader(){
+ txt('RevDash',70,58,30,'#20b8ff','800');txt('PAVI LAB',205,58,16,'#becdda','800');txt('HYBRID',280,62,20,'#becdda','800');g.fillStyle=ecuStatusColor();g.beginPath();g.arc(455,85,10,0,Math.PI*2);g.fill();txt(ecuStatusText(),480,68,21,ecuStatusColor(),'800');txt('FONTE: DEMO SIMULADO',760,71,17,'#ced8e1','400');txt('READ ONLY',1190,70,19,'#00e65a','800');txt('RPM MAX '+cfg.rpmMax,1510,70,17,'#e2b842','800');txt('SW5 PRE7D-E HF1',1640,104,12,'#687888','800')
+}
+function hMetric(k,x,y,w,h,label,val,unit,accent,ratio){
+ img(k,x,y,w,h);
+ txt(label,x+22,y+15,15,accent,'800');
+ txt(val,x+22,y+49,h>=145?37:32,'#fff','800');
+ if(unit)txt(unit,x+w-70,y+64,14,'#d0dae2','800');
+ const bx=x+22,by=y+h-30,bw=w-44,bh=8;
+ g.fillStyle='#2d3b48';g.fillRect(bx,by,bw,bh);
+ const rrn=clamp(ratio,0,1);
+ g.fillStyle=accent;g.fillRect(bx,by,bw*rrn,bh);
+ const mx=bx+bw*rrn;line(mx,by-3,mx,by+bh+3,'#fff',2);
+}
+function drawHybrid(){
+ // H5F canonical HybridPanelRenderer.cs parity pass.
+ // OEM is intentionally untouched/frozen.
+ img('h_bg',0,0,1920,1080,.62);
+ img('h_shell',0,0,1920,1080,.88);
+ img('h_head',0,0,1920,175);
+ img('h_logo',42,43,350,88);
+ hHeader();
+
+ // IMPORTANT: the H5F renderer does not separately draw shift_housing/LED assets here.
+ // The header shell is the canonical visual foundation for the top indicator row.
+
+ // Tachometer — exact H5F geometry.
+ img('h_face',572,197,676,676);
+ img('h_ring',550,175,720,720);
+ const cx=910,cy=535;
+ hybridGaugeTicks(cx,cy,676,0,cfg.rpmMax,1000,200,cfg.redline,1000);
+ center('RPM ×1000',785,373,250,32,17,'#91a1b5','800');
+ needle('h_needle',cx,cy,ang(state.rpm,0,cfg.rpmMax),.72,
+        48/Math.max(1,imgs.h_needle.naturalWidth||100),
+        26/Math.max(1,imgs.h_needle.naturalHeight||30));
+ img('h_hub',863,488,94,94);
+ center(F(state.rpm,0),802,749,216,38,24,'#fff','800');
+
+ // Speed — exact H5F surface, much smaller/lower than HF3.
+ img('h_speed',770,566,280,118);
+ center(F(state.speed,0),790,574,240,70,57,'#fff','800');
+ center('km/h',805,640,210,26,15,'#91a1b5','800');
+
+ // Gear — exact H5F geometry.
+ img('h_gr',1315,360,230,230);
+ img('h_gs',1338,383,184,184);
+ center(gear(),1354,400,152,104,90,'#fff','800');
+ center('MARCHA',1354,510,152,26,14,'#91a1b5','800');
+
+ // Status chips — exact H5F rectangles.
+ rr(1308,610,108,42,16,'rgba(6,11,16,.86)','#2c4658');
+ g.fillStyle=state.sync?'#00e65a':'#5c6c7a';g.beginPath();g.arc(1328,631,7,0,Math.PI*2);g.fill();
+ txt('SYNC',1344,623,14,state.sync?'#00e65a':'#5c6c7a','800');
+ rr(1430,610,108,42,16,'rgba(6,11,16,.86)','#2c4658');
+ g.fillStyle=state.running?'#00e65a':'#5c6c7a';g.beginPath();g.arc(1450,631,7,0,Math.PI*2);g.fill();
+ txt('RUN',1466,623,14,state.running?'#00e65a':'#5c6c7a','800');
+
+ // Side cards — exact H5F rectangles and typography.
+ hMetric('h_cp',48,245,350,150,'BOOST / VÁCUO',F(state.boost,2),'bar','#20b8ff',(N(state.boost)+1)/3);
+ hMetric('h_cp',48,415,350,150,'AFR',N(state.afr)>.1?F(state.afr,1):'—','','#00e65a',(N(state.afr)-9)/10);
+ hMetric('h_c2',48,585,325,135,'TPS',F(state.tps,1),'%','#3c96ff',N(state.tps)/100);
+
+ hMetric('h_cp',1522,245,350,150,'CLT',F(state.clt,0),'°C','#20b8ff',(N(state.clt)-40)/80);
+ hMetric('h_c2',1547,415,325,135,'IAT',F(state.iat,0),'°C','#20b8ff',(N(state.iat)+10)/90);
+ hMetric('h_cp',1522,585,350,150,'BATERIA',F(state.battery,1),'V','#00e65a',(N(state.battery)-10)/6);
+
+ // Bottom strip — exact H5F rect and value sizing.
+ img('h_bottom',55,835,1810,108);
+ const labels=['MAP','AVANÇO','INJEÇÃO','CARGA','FRAMES','LATÊNCIA'];
+ const values=[
+   F(state.map,0)+' kPa',
+   F(state.advance,1)+'°',
+   F(state.injMs,2)+' ms',
+   F(state.load,0)+' %',
+   String(raw.validFrames??frameCounter),
+   F(latency,0)+' ms'
+ ];
+ const sw=1810/6;
+ for(let i=0;i<6;i++){
+   let x=55+i*sw;
+   if(i>0)line(x,851,x,927,'#2c4050',1);
+   txt(labels[i],x+18,852,14,'#20b8ff','800');
+   txt(values[i],x+18,886,i>=4?23:27,'#fff','800');
+ }
+
+ // Footer — exact H5F geometry.
+ img('h_footer',0,1004,1920,76);
+ // Status chip asset is already in the canonical sprite pack.
+ if(imgs.h_status) img('h_status',30,1014,230,54);
+ else rr(30,1014,230,54,18,'rgba(3,10,8,.9)','#166640');
+ const normalNow=normal();
+ g.fillStyle=normalNow?'#00e65a':'#ff343d';g.beginPath();g.arc(60,1041,7,0,Math.PI*2);g.fill();
+ txt(normalNow?'NORMAL':'ALERTA',82,1025,18,normalNow?'#00e65a':'#ff343d','800');
+ txt('REVDASH · SIMULATION  |  HYBRID  |  '+String(raw.quality||'SIMULATED')+
+     '  |  ERROS '+String(raw.errorFrames||0),300,1028,15,'#9aaab8','800');
+ txt(new Date().toLocaleTimeString('pt-BR'),1742,1020,21,'#fff','800');
+
+ // H5F glass sweep alpha exactly.
+ img('h_gl',0,0,1920,1080,.40);
+ img('h_gright',0,0,1920,1080,.32);
+}
+function chamfer(x,y,w,h,c=16,fill='#05090c',stroke='#3a4650',lw=1){g.save();g.beginPath();g.moveTo(x+c,y);g.lineTo(x+w-c,y);g.lineTo(x+w,y+c);g.lineTo(x+w,y+h-c);g.lineTo(x+w-c,y+h);g.lineTo(x+c,y+h);g.lineTo(x,y+h-c);g.lineTo(x,y+c);g.closePath();g.fillStyle=fill;g.fill();g.strokeStyle=stroke;g.lineWidth=lw;g.stroke();g.restore()}
+function dHeader(){
+ chamfer(28,30,370,88,18,'#06090c','#414c54',1.2);line(48,102,370,102,'#e20613',1);txt('RevDash',48,44,32,'#f4f5f7','800');txt('PAVI LAB',48,82,13,'#939da6','800');g.fillStyle=normal()?'#18e065':'#eb2e34';g.beginPath();g.arc(585,71,12,0,Math.PI*2);g.fill();txt(ecuStatusText(),613,58,20,normal()?'#18e065':'#eb2e34','800');line(825,50,825,90,'#5a6268');txt('FONTE: DEMO SIMULADO',870,62,17,'#a5adb5','800');line(1092,50,1092,90,'#5a6268');txt('READ ONLY',1130,60,19,'#18e065','800');txt('RPM MAX '+cfg.rpmMax,1464,60,17,'#f6a01e','800');txt('SW5 PRE7D-G HF2',1694,96,11,'#646f78','800')
+}
+function runtimeBar(x,y,w,h,accent,ratio){rr(x,y,w,h,h/2,'#1f252a');rr(x,y,Math.max(h,w*clamp(ratio,0,1)),h,h/2,accent);let mx=x+w*clamp(ratio,0,1);line(mx,y-4,mx,y+h+4,'#f4f5f7',2)}
+function dMetric(x,y,w,h,label,val,unit,accent,ratio){chamfer(x,y,w,h,14,'rgba(5,9,12,.88)','#3a454c',1);line(x+22,y+14,x+w-22,y+14,accent,1);txt(label,x+20,y+22,14,accent,'800');txt(val,x+20,y+57,35,'#f4f5f7','800');if(unit)txt(unit,x+w-54,y+72,13,'#919aa3','800');runtimeBar(x+20,y+h-27,w-40,7,accent,ratio)}
+function drawDigital(){
+ img('d_bg',0,0,1920,1080,1);g.save();let grad=g.createLinearGradient(0,0,0,1080);grad.addColorStop(0,'rgba(0,0,0,.03)');grad.addColorStop(1,'rgba(0,0,0,.18)');g.fillStyle=grad;g.fillRect(0,0,1920,1080);g.restore();rr(14,18,1892,1046,22,null,'rgba(72,84,92,.59)',2);rr(28,32,1864,1018,18,null,'rgba(42,55,65,.31)',1);line(32,126,1888,126,'rgba(45,57,65,.41)');line(32,970,1888,970,'rgba(45,57,65,.45)');
+ dHeader();
+ // exact RPM graph
+ chamfer(370,150,1180,190,20,'rgba(3,6,8,.40)','rgba(54,66,74,.35)',1);txt('RPM ×1000',405,170,16,'#97a0a8','800');
+ const gx=405,gy=209,gw=1110,gh=64,count=48,gap=5,seg=(gw-gap*(count-1))/count,active=Math.floor(clamp(N(state.rpm)/cfg.rpmMax,0,1)*count+.000001),yellow=Math.floor(cfg.yellow/cfg.rpmMax*count),red=Math.floor(cfg.redline/cfg.rpmMax*count),cyan=Math.floor(.42*count);
+ for(let i=0;i<count;i++){let x=gx+i*(seg+gap),base=i>=red?'#eb2e34':i>=yellow?'#f6a01e':i>=cyan?'#1cb1d7':'#e0e2e5',on=i<active;g.save();g.globalAlpha=on?.95:(i>=yellow?.28:.14);rr(x,gy,Math.max(3,seg),gh,2.6,base,'rgba(84,93,99,.3)',1);if(on)line(x+2,gy+2,x+seg-2,gy+2,'rgba(255,255,255,.36)');g.restore()}
+ let mx=gx+gw*clamp(N(state.rpm)/cfg.rpmMax,0,1);g.fillStyle='#f4f5f7';g.beginPath();g.moveTo(mx-8,191);g.lineTo(mx+8,191);g.lineTo(mx,204);g.closePath();g.fill();
+ line(gx,285,gx+gw,285,'#707980',1.5);for(let v=0;v<=cfg.rpmMax;v+=1000){let x=gx+gw*v/cfg.rpmMax;line(x,285,x,303,'#fff',2);center(v/1000,x-18,306,36,28,16,'#fff','800')}
+ // center cluster closely follows runtime reference
+ chamfer(438,390,1044,300,22,'rgba(2,5,8,.93)','#1d90b6',1.2);line(460,408,1460,408,'rgba(29,144,182,.55)');
+ chamfer(760,402,400,276,20,'rgba(2,4,7,.95)','#81222a',1.1);line(810,422,1110,422,'#e20613',1);
+ center(F(state.speed,0),470,455,260,110,64,'#fff','800');center('km/h',490,565,220,28,17,'#91a1b5','700');center(gear(),780,430,360,120,80,'#fff','800');center('SPORT',830,560,260,28,16,'#ff343d','800');center(F(state.rpm,0),1190,455,250,90,48,'#fff','800');center('RPM',1200,565,230,28,16,'#91a1b5','800');
+ // mode dots
+ for(let i=0;i<6;i++){g.fillStyle=i===0?'#eb2e34':'#4a535a';g.beginPath();g.arc(870+i*34,620,7,0,Math.PI*2);g.fill()}
+ dMetric(55,185,300,170,'BOOST / VÁCUO',F(state.boost,2),'bar','#20b8ff',(N(state.boost)+1)/3);dMetric(55,372,300,145,'AFR',N(state.afr)>.1?F(state.afr,1):'—','AFR','#18e065',(N(state.afr)-9)/10);dMetric(55,534,300,145,'TPS',F(state.tps,1),'%','#f6a01e',N(state.tps)/100);
+ dMetric(1565,185,300,170,'CLT',F(state.clt,0),'°C','#20b8ff',(N(state.clt)-40)/80);dMetric(1565,372,300,145,'IAT',F(state.iat,0),'°C','#20b8ff',(N(state.iat)+10)/90);dMetric(1565,534,300,145,'BATERIA',F(state.battery,1),'V','#18e065',(N(state.battery)-10)/6);
+ const labs=['MAP','AVANÇO','INJEÇÃO','CARGA','FRAMES','LATÊNCIA'],vals=[F(state.map,0)+' kPa',F(state.advance,1)+'°',F(state.injMs,2)+' ms',F(state.load,0)+' %',String(raw.validFrames??frameCounter),F(latency,0)+' ms'];for(let i=0;i<6;i++){let x=40+i*(293+16);chamfer(x,774,293,122,14,'rgba(5,9,12,.88)','#364148',1);line(x+20,789,x+273,789,'#24b8e0',1);txt(labs[i],x+18,797,13,'#24b8e0','800');txt(vals[i],x+18,835,25,'#f4f5f7','800')}
+ chamfer(30,995,214,50,12,'rgba(4,10,8,.88)','#18884e',1);g.fillStyle=normal()?'#18e065':'#eb2e34';g.beginPath();g.arc(59,1019,5.5,0,Math.PI*2);g.fill();txt(footerStatusText(),75,1008,16,normal()?'#18e065':'#eb2e34','800');center('REVDASH · SIMULATION  |  DIGITAL GRAPH  |  '+(raw.quality||'SIMULATED')+'  |  ERROS '+(raw.errorFrames||0),500,999,920,36,13,'#87919a','800');txt(new Date().toLocaleTimeString('pt-BR'),1740,1003,20,'#f4f5f7','800');img('d_gl',0,0,1920,1080,.42);img('d_gr',0,0,1920,1080,.42)
+}
+function genHeader(name,color='#20b8ff'){g.fillStyle='#070b10';g.fillRect(0,0,1920,126);txt('RevDash · PAVI Lab',44,34,34,'#fff','800');txt(name,340,39,24,color,'800');g.fillStyle=ecuStatusColor();g.beginPath();g.arc(700,61,10,0,Math.PI*2);g.fill();txt(ecuStatusText(),725,44,20,ecuStatusColor(),'800');txt('FONTE: DEMO SIMULADO',1050,47,18,'#a9b4bf','700');txt('READ ONLY',1390,46,19,'#00e65a','800');txt('RPM MAX '+cfg.rpmMax,1620,47,16,'#ffc12c','800')}
+function metric(x,y,w,h,label,val,accent='#24b8e0'){chamfer(x,y,w,h,12,'rgba(5,10,14,.89)','#394958',1);line(x+18,y+13,x+w-18,y+13,accent,1);txt(label,x+18,y+22,14,accent,'800');txt(val,x+18,y+60,31,'#fff','800')}
+
+function modBounds(col,row,colSpan,rowSpan){
+ const left=30,top=150,width=1860,height=800,gap=12,cols=12,rows=7;
+ const cw=(width-gap*(cols-1))/cols;   // 144
+ const ch=(height-gap*(rows-1))/rows; // 104
+ return {
+   x:left+col*(cw+gap),
+   y:top+row*(ch+gap),
+   w:cw*colSpan+gap*(colSpan-1),
+   h:ch*rowSpan+gap*(rowSpan-1)
+ };
+}
+function modPanel(b,accent=T().accent){
+ chamfer(b.x,b.y,b.w,b.h,Math.min(18,Math.min(b.w,b.h)*.12),
+   'rgba(8,14,20,.86)','#344754',1);
+ line(b.x+18,b.y+14,b.x+b.w-18,b.y+14,
+      accent.replace('#','').length?accent:'#24B8E0',1);
+}
+function modBar(x,y,w,h,ratio,accent){
+ ratio=clamp(ratio,0,1);
+ rr(x,y,w,h,h/2,'#1f252a');
+ if(ratio>0)rr(x,y,Math.max(h,w*ratio),h,h/2,accent);
+}
+function modMetric(b,label,value,accent=T().accent,ratio){
+ modPanel(b,accent);
+ txt(label,b.x+18,b.y+20,Math.max(12,b.h*.10),accent,'800');
+ txt(value,b.x+18,b.y+b.h*.40,Math.max(22,b.h*.24),'#f4f7fa','800');
+ if(b.h>=120)modBar(b.x+18,b.y+b.h-26,b.w-36,7,ratio,accent);
+}
+function modSpeed(b){
+ const accent=T().accent;modPanel(b,accent);
+ txt('VELOCIDADE',b.x+20,b.y+18,14,accent,'800');
+ center(F(state.speed,0),b.x+15,b.y+36,b.w*.52,b.h-48,
+        Math.max(44,b.h*.40),'#f4f7fa','800');
+ txt('km/h',b.x+b.w*.43,b.y+b.h-50,Math.max(15,b.h*.09),'#91a1b5','800');
+ modBar(b.x+b.w*.58,b.y+b.h*.53,b.w*.34,9,N(state.speed)/240,accent);
+}
+function modGear(b){
+ const accent=T().danger;modPanel(b,accent);
+ center(gear(),b.x,b.y+12,b.w,b.h*.70,Math.max(54,b.h*.48),'#f4f7fa','800');
+ center('MARCHA',b.x,b.y+b.h-b.h*.25,b.w,b.h*.16,Math.max(13,b.h*.085),'#91a1b5','800');
+}
+function modStatus(b){
+ const ok=!!state.online&&!!state.sync,accent=ok?'#18E065':'#EB2E34';
+ modPanel(b,accent);
+ txt('SINCRONIA',b.x+18,b.y+18,13,accent,'800');
+ center(ok?'OK':'WAIT',b.x,b.y+26,b.w,b.h-36,Math.max(22,b.h*.28),'#f4f7fa','800');
+}
+function modTach(b){
+ const accent=T().accent;modPanel(b,accent);
+ const arc={x:b.x+28,y:b.y+28,w:b.w-56,h:b.h*1.46};
+ const start=205,sweep=130,segments=48;
+ const rpmMax=Math.max(1000,cfg.rpmMax);
+ const active=Math.floor(clamp(N(state.rpm)/rpmMax,0,1)*segments);
+ const yellow=Math.floor(cfg.yellow/rpmMax*segments);
+ const red=Math.floor(cfg.redline/rpmMax*segments);
+ const segSweep=sweep/segments;
+ const cx=arc.x+arc.w/2,cy=arc.y+arc.h/2,rad=arc.w/2;
+ for(let i=0;i<segments;i++){
+   const zone=i>=red?'#EB2E34':i>=yellow?'#F6A01E':accent;
+   const a0=(start+i*segSweep)*Math.PI/180;
+   const a1=(start+(i+1)*segSweep-.7)*Math.PI/180;
+   g.save();g.strokeStyle=zone;g.globalAlpha=i<active?.96:.18;
+   g.lineWidth=Math.max(7,b.h*.045);g.beginPath();g.arc(cx,cy,rad,a0,a1);g.stroke();g.restore();
+ }
+ for(let v=0;v<=rpmMax;v+=Math.max(500,1000)){
+   const ratio=v/rpmMax,a=(start+sweep*ratio)*Math.PI/180;
+   const x=cx+Math.cos(a)*rad*.79,y=cy+Math.sin(a)*rad*.79;
+   center((v/1000).toFixed(v%1000?1:0).replace('.',','),x-25,y-17,50,34,
+          Math.max(15,b.h*.065),v>=cfg.redline?'#EB2E34':'#EEF0F2','800');
+ }
+ center(F(state.rpm,0),b.x+b.w*.24,b.y+b.h*.43,b.w*.52,b.h*.32,
+        Math.max(42,b.h*.23),'#f4f7fa','800');
+ center('RPM',b.x,b.y+b.h-b.h*.22,b.w,b.h*.14,
+        Math.max(14,b.h*.07),'#91a1b5','800');
+}
+
+function drawModular(){
+ // Exact port of H5F active modular preset:
+ // RUA TURBO / pavi-carbon / 12x7 / renderer SW5 PRE7D-I5B.
+
+ // Procedural pavi-carbon background.
+ const t=T();
+ g.fillStyle=t.surface;g.fillRect(0,0,1920,1080);
+ let grad=g.createLinearGradient(0,0,0,1080);
+ grad.addColorStop(0,t.surface);grad.addColorStop(1,'#05090d');
+ g.fillStyle=grad;g.fillRect(0,0,1920,1080);
+ for(let x=-1080;x<1920;x+=30){
+   line(x,0,x+1080,1080,'rgba(62,83,98,.14)',4);
+   line(x+11,0,x+1091,1080,'rgba(0,0,0,.18)',4);
+ }
+ rr(14,18,1892,1044,22,null,'rgba(62,82,96,.59)',2);
+ line(30,128,1890,128,'rgba(62,82,96,.41)',1);
+ line(30,970,1890,970,'rgba(62,82,96,.41)',1);
+
+ // Header — exact ModularPanelRenderer coordinates.
+ chamfer(28,30,360,88,18,'rgba(8,14,20,.91)',t.line,1.2);
+ txt('RevDash',48,43,31,t.text,'800');
+ txt('PAVI LAB',48,82,13,t.muted,'800');
+
+ g.fillStyle=normal()?'#18E065':t.danger;
+ g.beginPath();g.arc(499,71,7,0,Math.PI*2);g.fill();
+ txt(ecuStatusText(),520,55,19,
+     normal()?'#18E065':t.danger,'800');
+
+ txt('FONTE: '+(demo?'DEMO AUTOMÁTICO':'REAL'),760,58,17,t.muted,'800');
+ txt('READ ONLY',1040,57,18,'#18E065','800');
+ txt('LAYOUT: RUA TURBO',1260,54,17,t.accent,'800');
+ txt('TEMA: '+t.label.replace('PAVI ',''),1260,83,13,t.accent2,'800');
+ txt('FUNDO: '+(activeTheme==='dark-race'?'Preto profundo':'Escuro'),1570,54,14,t.muted,'800');
+ txt('T: TEMA • B: FUNDO • E: EDITOR',1530,86,11,t.muted,'800');
+ txt('SW5 PRE7D-I5B',1790,54,12,t.muted,'800');
+
+ // Exact 12x7 grid bounds from modular_active.json.
+ modMetric(modBounds(0,0,2,2),'BOOST / VÁCUO',F(state.boost,2)+' bar',t.accent,(N(state.boost)+1)/3);
+ modMetric(modBounds(0,2,2,2),'AFR',N(state.afr)>.1?F(state.afr,1):'—',t.accent2,(N(state.afr)-9)/10);
+ modTach(modBounds(2,0,8,3));
+ modMetric(modBounds(10,0,2,2),'CLT',F(state.clt,0)+' °C',t.accent,(N(state.clt)-40)/80);
+ modMetric(modBounds(10,2,2,2),'BATERIA',F(state.battery,1)+' V','#18E065',(N(state.battery)-10)/6);
+
+ modSpeed(modBounds(2,3,4,2));
+ modGear(modBounds(6,3,2,2));
+ modMetric(modBounds(8,3,2,2),'RPM NUMÉRICO',F(state.rpm,0),'#F2F4F6',N(state.rpm)/cfg.rpmMax);
+
+ modMetric(modBounds(0,5,2,1),'MAP',F(state.map,0)+' kPa',t.accent,(N(state.map)-20)/(250-20));
+ modMetric(modBounds(2,5,2,1),'TPS',F(state.tps,1)+' %',t.accent2,N(state.tps)/100);
+ modMetric(modBounds(4,5,2,1),'AVANÇO',F(state.advance,1)+'°','#18E065',(N(state.advance)+10)/70);
+ modMetric(modBounds(6,5,2,1),'INJEÇÃO',F(state.injMs,2)+' ms',t.accent,N(state.injMs)/20);
+ modMetric(modBounds(8,5,2,1),'CARGA',F(state.load,0)+' %','#B96CFF',N(state.load)/100);
+ modStatus(modBounds(10,5,2,1));
+
+ // Footer — exact H5F renderer coordinates.
+ chamfer(30,988,250,54,13,'rgba(8,14,20,.88)',normal()?'#18734A':'#713039',1);
+ g.fillStyle=normal()?'#18E065':'#EB2E34';
+ g.beginPath();g.arc(61,1015,6,0,Math.PI*2);g.fill();
+ txt(footerStatusText(),78,1002,17,normal()?'#18E065':'#EB2E34','800');
+
+ center('PAVI '+t.label.replace('PAVI ','').toUpperCase()+'  |  MODULAR RUA TURBO  |  '+
+        String(raw.quality||'SIMULATED')+'  |  HTTP GET / READ ONLY',
+        390,996,1130,34,13,'#91a1b5','800');
+ txt(new Date().toLocaleTimeString('pt-BR'),1740,997,20,'#f4f7fa','800');
+}
+function drawLegacy(v){g.fillStyle=v===3?'#061008':'#160f05';g.fillRect(0,0,1920,1080);genHeader('LEGACY V'+v,v===3?'#aaff8a':'#ffd36f');let c=v===3?'#aaff8a':'#ffd36f';g.strokeStyle=c;g.lineWidth=2;g.strokeRect(52,170,1170,760);txt('RPM',92,205,24,c,'800');txt(F(state.rpm,0),92,275,150,c,'800');txt('GEAR  '+gear()+'   SYNC  '+(state.sync?'YES':'NO'),92,520,34,c,'800');[['BOOST',F(state.boost,2)],['AFR',N(state.afr)>.1?F(state.afr,1):'—'],['CLT',F(state.clt,0)],['BAT',F(state.battery,1)]].forEach((a,i)=>{g.strokeRect(1270,170+i*190,590,170);txt(a[0],1300,195+i*190,22,c,'800');txt(a[1],1300,250+i*190,56,c,'800')})}
+
+function streetTicks(cx,cy,width){
+ const min=0,max=cfg.rpmMax,major=1000,minor=200;
+ const count=Math.round((max-min)/minor),majorEvery=Math.round(major/minor);
+ const ro=width*.455,riM=width*.388,riN=width*.420;
+ for(let i=0;i<=count;i++){
+   const v=min+(max-min)*i/count,a=ang(v,min,max),maj=(i%majorEvery===0||i===count);
+   const ri=maj?riM:riN,col=v>=cfg.redline?'#ff343d':'#eef4f8';
+   line(cx+Math.cos(a)*ri,cy+Math.sin(a)*ri,cx+Math.cos(a)*ro,cy+Math.sin(a)*ro,col,maj?4:1.7);
+ }
+ for(let v=0;v<=max;v+=1000){
+   const a=ang(v,0,max),r=width*.325;
+   center(v/1000,cx+Math.cos(a)*r-34,cy+Math.sin(a)*r-22,68,44,30,
+          v>=cfg.redline?'#ff343d':'#f5f7f9','800');
+ }
+}
+function streetShift(rpm){
+ const y=39,diam=60,gap=10,sx=682;
+ const zones=['st_lg','st_lg','st_lg','st_ly','st_lo','st_lr','st_lr','st_lr'];
+ const count=zones.length;
+ for(let i=0;i<count;i++){
+   const th=cfg.shiftStart+(cfg.rpmMax-cfg.shiftStart)*i/(count-1);
+   // Always show the zone color dimly; light it strongly when active.
+   img(zones[i],sx+i*(diam+gap),y,diam,diam,rpm>=th?1:.34);
+ }
+}
+function streetCard(shellKey,iconKey,x,y,label,value,unit,accent,ratio){
+ img(shellKey,x,y,420,184);
+ img(iconKey,x+22,y+24,84,84);
+ txt(label,x+118,y+29,19,accent,'800');
+ txt(value,x+118,y+69,52,'#f4f7fa','800');
+ if(unit)txt(unit,x+352,y+92,18,'#d6dde2','700');
+ const bx=x+118,by=y+145,bw=254,bh=10;
+ g.fillStyle='#26313c';g.fillRect(bx,by,bw,bh);
+ g.fillStyle=accent;g.fillRect(bx,by,bw*clamp(ratio,0,1),bh);
+}
+
+function r1SpeedDigits(value,x,y,maxW,h){
+ const s=String(Math.max(0,Math.min(999,Math.round(N(value)))));
+ const gap=8,dw=74,dh=106,total=s.length*dw+(s.length-1)*gap;
+ const scale=Math.min(.88,maxW/Math.max(1,total),h/dh);
+ let xx=x+(maxW-total*scale)/2;
+ for(const ch of s){
+   img('r1_d'+ch,xx,y+(h-dh*scale)/2,dw*scale,dh*scale);
+   xx+=(dw+gap)*scale;
+ }
+}
+function r1GearSprite(value,x,y,w,h){
+ let n=Math.round(N(value)),key='r1_gN';
+ if(n<0)key='r1_gR';
+ else if(n>=1&&n<=6)key='r1_g'+n;
+ const sw=w*.82,sh=h*.82;
+ img(key,x+(w-sw)/2,y+(h-sh)/2,sw,sh);
+}
+function r1Card(key,x,y,w,h,value,accent,ratio){
+ img(key,x,y,w,h);
+ // PNG contains icon, label, unit and shell. Only live value + bar are dynamic.
+ txt(value,x+w*.305,y+h*.425,Math.max(33,h*.265),'#f5f7f8','800');
+ const bx=x+w*.105,by=y+h*.805,bw=w*.79,bh=Math.max(7,h*.052);
+ g.fillStyle='#26313c';g.fillRect(bx,by,bw,bh);
+ g.fillStyle=accent;g.fillRect(bx,by,bw*clamp(ratio,0,1),bh);
+}
+function drawStreet(){
+ // RUA VISUAL SPEC R1 — approved sprite sheet implementation.
+ // Appearance = PNG sprites. Runtime only changes values, needle, bars and state text.
+ img('r1_bg',0,0,1920,1080);
+
+ // Clean header: no reflections, no shift lights.
+ img('r1_logo',46,29,530,101);
+ g.fillStyle=ecuStatusColor();
+ g.beginPath();g.arc(682,78,8,0,Math.PI*2);g.fill();
+ txt(ecuStatusText(),705,62,19,ecuStatusColor(),'800');
+ txt('FONTE: '+(demo?'DEMO':'REAL'),1090,63,17,'#e8edf0','700');
+ txt('READ ONLY',1360,63,17,'#00e65a','800');
+ txt('RPM MAX '+cfg.rpmMax,1602,63,17,'#ffd21a','800');
+ line(48,145,1872,145,'rgba(37,50,59,.68)',1);
+
+ // Complete tach face is a real image sprite from the approved sketch.
+ const tx=38,ty=165,tw=850,th=760;
+ img('r1_tach',tx,ty,tw,th);
+ const tcx=tx+tw*.505,tcy=ty+th*.555;
+
+ // Red real-image needle. Source needle points upward, so add +90° to the
+ // standard horizontal-reference gauge angle.
+ needle('r1_needle',tcx,tcy,ang(state.rpm,0,cfg.rpmMax)+Math.PI/2,
+        1.54,.49,.835);
+
+ // RPM remains dynamic text inside the tach's dedicated display area.
+ center(F(state.rpm,0),tx+210,ty+520,430,78,60,'#f5f7f8','800');
+
+ // Speed + gear: each has its own real PNG shell.
+ img('r1_speed_shell',62,830,500,188);
+ img('r1_gear_shell',575,830,360,188);
+
+ // SPEED IS NOT TEXT: its numerical glyphs are PNG sprites 0..9.
+ r1SpeedDigits(state.speed,142,878,238,100);
+ // GEAR IS NOT TEXT: R/N/1..6 each has a dedicated PNG sprite.
+ r1GearSprite(state.gear,690,876,108,114);
+
+ // Dynamic speed bar over the empty bar already built into the speed sprite.
+ const speedRatio=clamp(N(state.speed)/Math.max(1,cfg.speedMax||240),0,1);
+ g.fillStyle='#26313c';g.fillRect(106,970,398,9);
+ g.fillStyle='#16aef5';g.fillRect(106,970,398*speedRatio,9);
+
+ // Right side: whole card PNGs. No icon drawing, no label drawing, no unit drawing.
+ const x1=986,x2=1441,w=420,h=164,y0=172,dy=200;
+ r1Card('r1_boost',x1,y0+0*dy,w,h,F(state.boost,2),'#16aef5',(N(state.boost)+1)/3);
+ r1Card('r1_afr',x2,y0+0*dy,w,h,N(state.afr)>.1?F(state.afr,1):'—','#00e65a',(N(state.afr)-9)/10);
+ r1Card('r1_map',x1,y0+1*dy,w,h,F(state.map,0),'#16aef5',(N(state.map)-20)/230);
+ r1Card('r1_tps',x2,y0+1*dy,w,h,F(state.tps,1),'#168ff5',N(state.tps)/100);
+ r1Card('r1_water',x1,y0+2*dy,w,h,F(state.clt,0),'#16aef5',(N(state.clt)-40)/80);
+ r1Card('r1_battery',x2,y0+2*dy,w,h,F(state.battery,1),'#00e65a',(N(state.battery)-10)/6);
+ r1Card('r1_advance',x1,y0+3*dy,w,h,F(state.advance,1),'#bd32ff',(N(state.advance)+10)/70);
+ r1Card('r1_injection',x2,y0+3*dy,w,h,F(state.injMs,2),'#ff9710',N(state.injMs)/20);
+
+ // Footer shell from approved sketch, dynamic content only.
+ img('r1_footer',42,1007,1518,68);
+ g.fillStyle=ecuStatusColor();
+ g.beginPath();g.arc(78,1041,8,0,Math.PI*2);g.fill();
+ txt(footerStatusText(),100,1027,17,ecuStatusColor(),'800');
+ center('PAVI PERFORMANCE  |  RUA MODE  |  '+String(raw.quality||'SIMULATED')+
+        '  |  ERROS '+String(raw.errorFrames||0),430,1020,650,28,13,'#d9dfe3','700');
+ txt(new Date().toLocaleTimeString('pt-BR'),1380,1024,19,'#f5f7f8','800');
+}function drawSport(){g.fillStyle='#070b10';g.fillRect(0,0,1920,1080);genHeader('SPORT','#ff343d');chamfer(50,160,1810,810,24,'#0c1117','#553139');center(F(state.rpm,0),540,330,840,180,120,'#fff','800');center('RPM',740,500,440,40,24,'#ff343d','800');center(gear(),760,570,400,170,125,'#fff','800');center('MARCHA',840,735,240,30,18,'#aab4bf','800');metric(90,220,360,180,'BOOST',F(state.boost,2)+' bar','#3498db');metric(90,430,360,180,'AFR',N(state.afr)>.1?F(state.afr,1):'—','#2ecc71');metric(1470,220,360,180,'TPS',F(state.tps,1)+' %','#ffc12c');metric(1470,430,360,180,'CLT',F(state.clt,0)+' °C','#3498db')}
+function drawEco(){g.fillStyle='#07110b';g.fillRect(0,0,1920,1080);genHeader('ECO','#2ecc71');let score=Math.round(clamp(100-N(state.tps)*.55-Math.max(0,N(state.rpm)-2600)/85,0,100));chamfer(60,170,720,680,24,'#0e1b14','#275441');center('ECO SCORE',150,230,540,60,28,'#2ecc71','800');center(score,140,340,560,240,160,'#fff','800');chamfer(820,170,1040,680,24,'#101720','#344553');center('CONDUÇÃO',1020,245,640,50,27,'#24b8e0','800');let msg=N(state.rpm)>3600?'TROQUE MAIS CEDO':N(state.tps)>65?'MODERE O ACELERADOR':'FAIXA EFICIENTE';center(msg,940,355,800,110,56,'#fff','800');metric(900,560,400,180,'TPS',F(state.tps,0)+' %','#24b8e0');metric(1330,560,400,180,'CARGA',F(state.load,0)+' %','#18e065')}
+function drawWorkshop(){g.fillStyle='#080c12';g.fillRect(0,0,1920,1080);genHeader('OFICINA');let a=[['TPS RAW',F(state.rawTpsV,2)+' V'],['TPS',F(state.tps,1)+' %'],['MAP',F(state.map,1)+' kPa'],['CLT',F(state.clt,1)+' °C'],['IAT',F(state.iat,1)+' °C'],['BATERIA',F(state.battery,2)+' V'],['RPM',F(state.rpm,0)],['SYNC',state.sync?'SIM':'NÃO'],['FRAMES',String(raw.validFrames??frameCounter)],['ERROS',String((raw.timeouts||0)+(raw.lengthErrors||0)+(raw.headerErrors||0)+(raw.extraErrors||0))],['LATÊNCIA',F(latency,0)+' ms'],['RECONNECT',demo?'SIM':linkState+' R:'+reconnectDiag.recoveries+' T:'+reconnectDiag.requestTimeouts]];for(let i=0;i<12;i++)metric(45+(i%4)*460,165+Math.floor(i/4)*270,430,245,a[i][0],a[i][1],i===9&&N(a[i][1])>0?'#ff343d':'#24b8e0')}
+const hist={rpm:[],boost:[],tps:[]};
+function drawDatalog(){g.fillStyle='#070b10';g.fillRect(0,0,1920,1080);genHeader('DATALOG');chamfer(50,160,1810,810,18,'#0d141d','#334655');txt('RPM / BOOST / TPS — HISTÓRICO LOCAL',80,190,22,'#b8c5d1','800');let x=80,y=255,w=1750,h=630;for(let i=1;i<5;i++)line(x,y+h*i/5,x+w,y+h*i/5,'#25313e');function plot(a,min,max,c,lw){if(a.length<2)return;g.beginPath();a.forEach((v,i)=>{let xx=x+i/(a.length-1)*w,yy=y+h-clamp((N(v)-min)/(max-min),0,1)*h;i?g.lineTo(xx,yy):g.moveTo(xx,yy)});g.strokeStyle=c;g.lineWidth=lw;g.stroke()}plot(hist.rpm,0,cfg.rpmMax,'#ffc12c',4);plot(hist.boost,-1,2,'#18e065',3);plot(hist.tps,0,100,'#24b8e0',3)}
+function draw(){g.clearRect(0,0,1920,1080);if(panel==='oem')drawOEM();else if(panel==='hybrid')drawHybrid();else if(panel==='digital')drawDigital();else if(panel==='modular')drawModular();else if(panel==='legacy3')drawLegacy(3);else if(panel==='legacy2')drawLegacy(2);else if(panel==='street')drawStreet();else if(panel==='sport')drawSport();else if(panel==='eco')drawEco();else if(panel==='workshop')drawWorkshop();else drawDatalog()}
+
+const TELEMETRY_CONTRACT_ID='PAVI-TELEMETRY-1.0';
+const TELEMETRY_REQUIRED=['online','firmware','uptimeMs','wifiClients','validFrames','sequence','timeouts','lengthErrors','headerErrors','extraErrors','ageMs','rpm','map','boost','tps','rawTpsV','afr','clt','iat','battery','speed','gear','load','advance','injMs','dwellMs','running','sync','injectors','ignition','fan','quality'];
+const TELEMETRY_BOOL=new Set(['online','running','sync','injectors','ignition','fan']);
+const TELEMETRY_INT=new Set(['uptimeMs','wifiClients','validFrames','sequence','timeouts','lengthErrors','headerErrors','extraErrors','ageMs','gear']);
+const TELEMETRY_BOUNDS={
+ uptimeMs:[0,Number.MAX_SAFE_INTEGER],wifiClients:[0,16],validFrames:[0,Number.MAX_SAFE_INTEGER],sequence:[0,4294967295],
+ timeouts:[0,Number.MAX_SAFE_INTEGER],lengthErrors:[0,Number.MAX_SAFE_INTEGER],headerErrors:[0,Number.MAX_SAFE_INTEGER],extraErrors:[0,Number.MAX_SAFE_INTEGER],ageMs:[0,2147483647],
+ rpm:[0,20000],map:[0,600],boost:[-1.2,5],tps:[0,120],rawTpsV:[0,6],afr:[0,30],clt:[-50,215],iat:[-50,215],battery:[0,25],
+ speed:[0,400],gear:[-1,10],load:[0,150],advance:[-40,80],injMs:[0,50],dwellMs:[0,20]
+};
+let contractRejects=0,contractLastError='';
+
+function validateTelemetryV1(d){
+ const errors=[];
+ if(!d||typeof d!=='object'||Array.isArray(d))return{ok:false,errors:['root:not-object']};
+ for(const k of TELEMETRY_REQUIRED)if(!(k in d))errors.push(k+':missing');
+ for(const k of TELEMETRY_REQUIRED){
+   if(!(k in d))continue;
+   const v=d[k];
+   if(TELEMETRY_BOOL.has(k)){if(typeof v!=='boolean')errors.push(k+':type-bool');continue}
+   if(k==='firmware'||k==='quality'){if(typeof v!=='string'||!v.length)errors.push(k+':type-string');continue}
+   if(typeof v!=='number'||!Number.isFinite(v)){errors.push(k+':type-number');continue}
+   if(TELEMETRY_INT.has(k)&&!Number.isInteger(v))errors.push(k+':type-int');
+   const b=TELEMETRY_BOUNDS[k];if(b&&(v<b[0]||v>b[1]))errors.push(k+':bounds');
+ }
+ if('usbProfile' in d&&(typeof d.usbProfile!=='string'||!d.usbProfile.length))errors.push('usbProfile:type-string');
+ if('heap' in d&&(!Number.isInteger(d.heap)||d.heap<0||d.heap>10000000))errors.push('heap:bounds');
+ if('crc' in d&&(typeof d.crc!=='string'||!/^(?:[0-9A-Fa-f]{8}|--------)$/.test(d.crc)))errors.push('crc:format');
+ if(typeof d.quality==='string'&&!/^[A-Z0-9_-]{1,24}$/.test(d.quality))errors.push('quality:format');
+ return{ok:errors.length===0,errors};
+}
+function normalizeTelemetryV1(d){
+ const n=Object.assign({},d);
+ // Structural PASS can still contain explicit "sensor unavailable" sentinels.
+ if(!(n.map>0)){n.map=NaN;n.boost=NaN}
+ if(!(n.afr>0))n.afr=NaN;
+ if(n.clt>=215)n.clt=NaN;
+ if(n.iat>=215)n.iat=NaN;
+ if(!(n.battery>1))n.battery=NaN;
+ n.contractId=TELEMETRY_CONTRACT_ID;
+ n.contractStatus='PASS';
+ n.contractRejects=contractRejects;
+ n.errorFrames=N(d.timeouts)+N(d.lengthErrors)+N(d.headerErrors)+N(d.extraErrors)+contractRejects;
+ return n;
+}
+
+function demoFrame(){let t=performance.now()/1000,cy=t%18,rpm,tps,gr=0;if(cy<2){rpm=900;tps=2}else{let x=(cy-2)/16,s=(x*5)%1;gr=Math.min(5,1+Math.floor(x*5));rpm=1500+s*5200;tps=18+72*Math.max(0,Math.sin(x*Math.PI))}let map=35+tps*1.35;return{online:true,source:'DEMO AUTOMÁTICO',rpm,map,boost:(map-100)/100,tps,rawTpsV:tps/20,afr:tps>65?12.8:13.4,clt:90+Math.sin(t/16),iat:29,battery:13.8,speed:gr?rpm/(42-gr*2):0,gear:gr,load:tps,advance:20.5,injMs:5.4,dwellMs:2.8,running:rpm>400,sync:true,validFrames:frameCounter,quality:'SIMULATED',errorFrames:0}}
+function accept(d,kind='live'){
+ const now=Date.now();
+ if(kind==='demo'){
+   raw=Object.assign({},d,{contractId:TELEMETRY_CONTRACT_ID,contractStatus:'SIMULATED',contractRejects,linkState:'SIMULATED'});
+   let a=alpha(),next={};
+   for(let k in raw){let v=raw[k];next[k]=typeof v==='number'&&Number.isFinite(v)&&Number.isFinite(state[k])?state[k]+(v-state[k])*a:v}
+   state=Object.assign({},state,next);state.online=true;
+   lastGood=Object.assign({},state);lastOk=now;frameCounter++;
+   hist.rpm.push(N(state.rpm));hist.boost.push(N(state.boost));hist.tps.push(N(state.tps));
+   for(let k of Object.keys(hist))if(hist[k].length>260)hist[k].shift();
+   applyLinkState(now);draw();syncChrome();return true;
+ }
+
+ const vr=validateTelemetryV1(d);
+ if(!vr.ok){
+   contractRejects++;
+   contractLastError=vr.errors.slice(0,6).join(', ');
+   raw=Object.assign({},raw,{quality:'CONTRACT_FAIL',contractId:TELEMETRY_CONTRACT_ID,contractStatus:'REJECT',contractRejects,errorFrames:(raw.errorFrames||0)+1,contractErrors:vr.errors});
+   observeLink({httpOk:true,contractOk:false,wireOnline:false,reason:'CONTRACT_REJECT'},now);
+   draw();syncChrome();return false;
+ }
+
+ raw=normalizeTelemetryV1(d);
+ contractLastError='';
+ const wireUsable=!!d.online;
+ inspectDiscontinuity(d,now);
+
+ observeLink({httpOk:true,contractOk:true,wireOnline:wireUsable,reason:wireUsable?'GOOD_FRAME':'WIRE_OFFLINE'},now);
+
+ if(wireUsable){
+   const prev=(linkState==='RECOVERING'||linkState==='STALE'||linkState==='OFFLINE')?lastGood:state;
+   let a=alpha(),next={};
+   for(let k in raw){
+     let v=raw[k];
+     next[k]=typeof v==='number'&&Number.isFinite(v)&&Number.isFinite(prev[k])?prev[k]+(v-prev[k])*a:v;
+   }
+   state=Object.assign({},state,next);
+   lastGood=Object.assign({},state);
+   lastOk=now;frameCounter++;
+   hist.rpm.push(N(state.rpm));hist.boost.push(N(state.boost));hist.tps.push(N(state.tps));
+   for(let k of Object.keys(hist))if(hist[k].length>260)hist[k].shift();
+ }else{
+   state=Object.assign({},lastGood);
+ }
+
+ applyLinkState(now);draw();syncChrome();return true;
+}
+function poll(){latency=0;accept(demoFrame(),'demo')}
+function syncChrome(){
+ let name=panels.find(x=>x[0]===panel)?.[1]||panel;
+ const ls=demo?'SIMULATED':linkState;
+ $('srcText').textContent='DEMO';
+ $('frameText').textContent='● SIMULADO • '+(raw.validFrames??frameCounter)+' FRAMES';
+ $('panelInfo').textContent='PAINEL: '+name.replace(' ★','')+' • FAVORITO: DIGITAL • RPM MAX: '+cfg.rpmMax+' • FILTRO: '+cfg.smooth.toUpperCase();
+ $('modeBtn').textContent='DEMO · SIMULATED';
+
+ $('statusFloat').className='';
+}
+function toast(s){let t=$('toast');t.textContent=s;t.classList.add('show');clearTimeout(t._t);t._t=setTimeout(()=>t.classList.remove('show'),1600)}
+function open(id){$(id).classList.add('open')}document.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>$(b.dataset.close).classList.remove('open'));
+$('configBtn').onclick=()=>open('configDrawer');$('refBtn').onclick=()=>open('refDrawer');$('fullBtn').onclick=()=>{if(!document.fullscreenElement)document.documentElement.requestFullscreen?.();else document.exitFullscreen?.()};$('favBtn').onclick=()=>{panel='digital';nav();draw();syncChrome()};
+$('appBtn').onclick=()=>open('appDrawer');
+const appSections={
+ tune:['Tune','<div class="notice"><b>VISUALIZAÇÃO SOMENTE LEITURA</b><br>Esta tela histórica não altera calibrações nem se comunica com ECU.</div><p class="muted">Os dados apresentados nesta distribuição são simulados.</p>'],
+ logs:['Logs','<h3>Histórico local</h3><p class="muted">Visualização local da telemetria simulada desta sessão.</p><div class="notice">Nenhum dispositivo externo é consultado.</div>'],
+ profiles:['Profiles','<div class="notice"><b>UI_READY_BACKEND_MISSING</b><br>Perfis permanecem navegação local. Não há persistência de perfil validada no backend atual.</div>'],
+ diagnostics:['Diagnostics','<div class="kv"><div><span class="label">Fonte</span><b>TELEMETRIA SIMULADA</b></div><div><span class="label">Conexão ECU</span><b>DESABILITADA</b></div><div><span class="label">Modo</span><b>DEMONSTRAÇÃO LOCAL</b></div><div><span class="label">Escrita de calibração</span><b>NÃO IMPLEMENTADA</b></div></div><p class="muted">Este painel apresenta somente estado simulado local.</p>'],
+ setup:['Setup / Settings','<div class="notice"><b>MODO DE DEMONSTRAÇÃO</b><br>Telemetria inteiramente simulada.<br>Conexões automotivas desabilitadas.</div><p class="muted">Ajustes desta tela são locais e visuais.</p>']
+};
+document.querySelectorAll('[data-appnav]').forEach(b=>b.onclick=()=>{const id=b.dataset.appnav;document.getElementById('appDrawer').classList.remove('open');if(id==='dashboard'){panel='oem';localStorage.setItem('pavi-h56-panel',panel);nav();draw();syncChrome();return}const s=appSections[id];if(!s)return;$('sectionTitle').textContent=s[0];$('sectionBody').innerHTML=s[1];open('sectionDrawer')});
+$('smooth').value=cfg.smooth;$('rpmmax').value=String(cfg.rpmMax);$('overlay').checked=cfg.overlay;
+$('saveCfg').onclick=()=>{cfg.smooth=$('smooth').value;cfg.rpmMax=+$('rpmmax').value;cfg.overlay=$('overlay').checked;localStorage.setItem('pavi-h56-b1c-auto-reconnect-v1',JSON.stringify({smooth:cfg.smooth,rpmMax:cfg.rpmMax,overlay:cfg.overlay}));$('configDrawer').classList.remove('open');toast('Configuração salva');draw();syncChrome()};
+$('themeSelect').onchange=e=>{activeTheme=e.target.value;if(!THEMES[activeTheme])activeTheme='technical';try{localStorage.setItem('pavi-dash-theme',activeTheme)}catch(err){}applyTheme();toast(T().label+' aplicado')};
+addEventListener('keydown',e=>{if(e.key==='F11'){e.preventDefault();$('fullBtn').click()}if(e.key==='F2'){e.preventDefault();open('configDrawer')}});
+setInterval(()=>{
+ if(demo)return;
+ const before=linkState,beforeHold=linkSnap&&linkSnap.holdLastGood;
+ applyLinkState(Date.now());
+ noteLinkTransition();
+ if(before!==linkState||beforeHold!==linkSnap.holdLastGood){draw();syncChrome()}
+},100);
+Promise.all(Object.values(imgs).map(i=>new Promise(r=>{if(i.complete)r();else{i.onload=r;i.onerror=r}}))).then(()=>{
+ if(demo)accept(demoFrame(),'demo');else{applyLinkState(Date.now());draw();syncChrome()}
+ resize();scheduleNextPoll()
+});applyTheme();syncChrome();draw();
+})();
+</script>
+</body>
+</html>

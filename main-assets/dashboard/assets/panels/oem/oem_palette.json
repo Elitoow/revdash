@@ -1,0 +1,15 @@
+{
+  "background": "#06090D",
+  "surface": "#0D1319",
+  "surface_deep": "#05090D",
+  "metal_dark": "#242A30",
+  "metal_mid": "#626A72",
+  "metal_highlight": "#D8DEE4",
+  "text": "#F4F7FA",
+  "muted": "#91A1B5",
+  "accent": "#20B8FF",
+  "normal": "#00E65A",
+  "warning": "#FFC12C",
+  "critical": "#FF343D",
+  "needle": "#F23034"
+}

@@ -1,0 +1,35 @@
+<!doctype html><html lang="pt-BR"><meta charset="utf-8">
+<title>PAVI B1-C Fault Lab</title>
+<style>
+body{font-family:Segoe UI,Arial;background:#070b0f;color:#e8edf1;margin:28px}
+button{padding:10px 14px;margin:4px;background:#13212b;color:white;border:1px solid #355166;border-radius:8px}
+#state{font-size:34px;font-weight:800;color:#19e06a}.log{font-family:Consolas,monospace;white-space:pre-wrap;background:#030609;border:1px solid #23333e;padding:14px;height:420px;overflow:auto}
+.card{border:1px solid #263742;border-radius:12px;padding:16px;background:#0c1318;margin:12px 0}
+</style>
+<script src="../link_state_v1/PAVI_LINK_STATE_V1.core.js"></script>
+<h1>B1-C — Automatic Reconnection Fault Lab</h1>
+<div class=card>Usa o mesmo <code>PAVI_LINK_STATE_V1.core.js</code> do Pavi Dash. Não envia nada para a ECU.</div>
+<div id=state>CONNECTING</div>
+<div>
+<button onclick="good()">GOOD FRAME</button>
+<button onclick="wireOff()">WIRE online:false</button>
+<button onclick="httpFail()">HTTP FAIL</button>
+<button onclick="disc('BRIDGE_REBOOT')">BRIDGE REBOOT</button>
+<button onclick="disc('SEQUENCE_REGRESSION')">SEQ REGRESSION</button>
+<button onclick="advance(600)">+600 ms</button>
+<button onclick="advance(1200)">+1200 ms</button>
+<button onclick="advance(4000)">+4000 ms</button>
+<button onclick="resetLab()">RESET</button>
+</div>
+<div class=log id=log></div>
+<script>
+let now=0,sm=PaviLinkStateV1.create({},0);
+function p(tag,s){state.textContent=s.status;log.textContent+=`${now}ms ${tag} => ${s.status} age=${s.ageMs} hold=${s.holdLastGood} reason=${s.lastReason}\n`;log.scrollTop=log.scrollHeight}
+function good(){now+=200;p('GOOD',PaviLinkStateV1.observe(sm,{httpOk:true,contractOk:true,wireOnline:true},now))}
+function wireOff(){now+=200;p('WIRE_OFF',PaviLinkStateV1.observe(sm,{httpOk:true,contractOk:true,wireOnline:false,reason:'WIRE_OFFLINE'},now))}
+function httpFail(){now+=200;p('HTTP_FAIL',PaviLinkStateV1.observe(sm,{httpOk:false,contractOk:false,wireOnline:false,reason:'HTTP_FAIL'},now))}
+function disc(r){now+=50;p(r,PaviLinkStateV1.discontinuity(sm,now,r))}
+function advance(ms){now+=ms;p('TICK +'+ms,PaviLinkStateV1.tick(sm,now))}
+function resetLab(){now=0;sm=PaviLinkStateV1.create({},0);log.textContent='';p('RESET',PaviLinkStateV1.snapshot(sm,0))}
+p('START',PaviLinkStateV1.snapshot(sm,0))
+</script></html>

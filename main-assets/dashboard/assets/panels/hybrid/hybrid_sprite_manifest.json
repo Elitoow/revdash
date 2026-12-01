@@ -1,0 +1,329 @@
+{
+  "stage": "SW5 PRE7D-D",
+  "pack": "Hybrid Sprite Pack",
+  "design_space": {
+    "width": 1920,
+    "height": 1080
+  },
+  "runtime_root": "assets/panels/hybrid",
+  "assets": [
+    {
+      "file": "hybrid_background.png",
+      "width": 1920,
+      "height": 1080,
+      "alpha": false,
+      "role": "full_canvas_background",
+      "runtime": true
+    },
+    {
+      "file": "hybrid_panel_shell.png",
+      "width": 1920,
+      "height": 1080,
+      "alpha": true,
+      "role": "full_canvas_panel_shell",
+      "runtime": true,
+      "dynamic_content_excluded": [
+        "all_text",
+        "all_values",
+        "ticks",
+        "redline"
+      ]
+    },
+    {
+      "file": "hybrid_header_shell.png",
+      "width": 1920,
+      "height": 175,
+      "alpha": true,
+      "role": "header_shell",
+      "runtime": true,
+      "dynamic_content_excluded": [
+        "brand",
+        "source",
+        "online_state",
+        "warnings"
+      ]
+    },
+    {
+      "file": "hybrid_shift_housing.png",
+      "width": 700,
+      "height": 105,
+      "alpha": true,
+      "role": "shift_light_housing",
+      "runtime": true,
+      "dynamic_content_excluded": [
+        "led_state",
+        "thresholds"
+      ]
+    },
+    {
+      "file": "hybrid_tach_face.png",
+      "width": 760,
+      "height": 760,
+      "alpha": true,
+      "role": "tach_face",
+      "runtime": true,
+      "dynamic_content_excluded": [
+        "ticks",
+        "numbers",
+        "redline",
+        "needle",
+        "values"
+      ]
+    },
+    {
+      "file": "hybrid_tach_ring.png",
+      "width": 810,
+      "height": 810,
+      "alpha": true,
+      "role": "tach_ring",
+      "runtime": true,
+      "dynamic_content_excluded": [
+        "ticks",
+        "numbers",
+        "redline"
+      ]
+    },
+    {
+      "file": "hybrid_needle.png",
+      "width": 500,
+      "height": 52,
+      "alpha": true,
+      "role": "tach_needle",
+      "runtime": true,
+      "pivot": {
+        "x": 48,
+        "y": 26
+      }
+    },
+    {
+      "file": "hybrid_hub.png",
+      "width": 108,
+      "height": 108,
+      "alpha": true,
+      "role": "tach_hub",
+      "runtime": true
+    },
+    {
+      "file": "hybrid_gear_ring.png",
+      "width": 250,
+      "height": 250,
+      "alpha": true,
+      "role": "gear_ring",
+      "runtime": true,
+      "dynamic_content_excluded": [
+        "gear",
+        "label"
+      ]
+    },
+    {
+      "file": "hybrid_gear_surface.png",
+      "width": 200,
+      "height": 200,
+      "alpha": true,
+      "role": "gear_surface",
+      "runtime": true,
+      "dynamic_content_excluded": [
+        "gear",
+        "label"
+      ]
+    },
+    {
+      "file": "hybrid_speed_surface.png",
+      "width": 440,
+      "height": 230,
+      "alpha": true,
+      "role": "speed_surface",
+      "runtime": true,
+      "dynamic_content_excluded": [
+        "speed",
+        "unit",
+        "rpm"
+      ]
+    },
+    {
+      "file": "hybrid_card_primary.png",
+      "width": 360,
+      "height": 170,
+      "alpha": true,
+      "role": "primary_metric_card",
+      "runtime": true,
+      "nine_slice": {
+        "left": 28,
+        "top": 28,
+        "right": 28,
+        "bottom": 28
+      },
+      "dynamic_content_excluded": [
+        "label",
+        "value",
+        "unit",
+        "bar",
+        "icon"
+      ]
+    },
+    {
+      "file": "hybrid_card_secondary.png",
+      "width": 335,
+      "height": 150,
+      "alpha": true,
+      "role": "secondary_metric_card",
+      "runtime": true,
+      "nine_slice": {
+        "left": 26,
+        "top": 26,
+        "right": 26,
+        "bottom": 26
+      },
+      "dynamic_content_excluded": [
+        "label",
+        "value",
+        "unit",
+        "bar",
+        "icon"
+      ]
+    },
+    {
+      "file": "hybrid_bottom_strip.png",
+      "width": 1810,
+      "height": 125,
+      "alpha": true,
+      "role": "bottom_data_strip",
+      "runtime": true,
+      "nine_slice": {
+        "left": 28,
+        "top": 24,
+        "right": 28,
+        "bottom": 24
+      },
+      "dynamic_content_excluded": [
+        "labels",
+        "values",
+        "separators"
+      ]
+    },
+    {
+      "file": "hybrid_status_chip.png",
+      "width": 230,
+      "height": 54,
+      "alpha": true,
+      "role": "status_chip",
+      "runtime": true,
+      "nine_slice": {
+        "left": 27,
+        "top": 27,
+        "right": 27,
+        "bottom": 27
+      },
+      "dynamic_content_excluded": [
+        "status_dot",
+        "status_text"
+      ]
+    },
+    {
+      "file": "hybrid_footer_strip.png",
+      "width": 1920,
+      "height": 76,
+      "alpha": true,
+      "role": "footer_strip",
+      "runtime": true,
+      "dynamic_content_excluded": [
+        "status",
+        "profile",
+        "clock"
+      ]
+    },
+    {
+      "file": "hybrid_logo_plate.png",
+      "width": 350,
+      "height": 88,
+      "alpha": true,
+      "role": "logo_plate",
+      "runtime": true,
+      "dynamic_content_excluded": [
+        "brand_text",
+        "panel_name"
+      ]
+    },
+    {
+      "file": "hybrid_shift_led_off.png",
+      "width": 68,
+      "height": 68,
+      "alpha": true,
+      "role": "shift_led_off",
+      "runtime": true,
+      "dynamic_content_excluded": [
+        "activation_threshold"
+      ]
+    },
+    {
+      "file": "hybrid_shift_led_green.png",
+      "width": 68,
+      "height": 68,
+      "alpha": true,
+      "role": "shift_led_green",
+      "runtime": true,
+      "dynamic_content_excluded": [
+        "activation_threshold"
+      ]
+    },
+    {
+      "file": "hybrid_shift_led_yellow.png",
+      "width": 68,
+      "height": 68,
+      "alpha": true,
+      "role": "shift_led_yellow",
+      "runtime": true,
+      "dynamic_content_excluded": [
+        "activation_threshold"
+      ]
+    },
+    {
+      "file": "hybrid_shift_led_red.png",
+      "width": 68,
+      "height": 68,
+      "alpha": true,
+      "role": "shift_led_red",
+      "runtime": true,
+      "dynamic_content_excluded": [
+        "activation_threshold"
+      ]
+    },
+    {
+      "file": "hybrid_glass_sweep_left.png",
+      "width": 1920,
+      "height": 1080,
+      "alpha": true,
+      "role": "glass_sweep_left",
+      "runtime": true
+    },
+    {
+      "file": "hybrid_glass_sweep_right.png",
+      "width": 1920,
+      "height": 1080,
+      "alpha": true,
+      "role": "glass_sweep_right",
+      "runtime": true
+    }
+  ],
+  "dynamic_contract": {
+    "must_be_drawn_by_code": [
+      "rpm_ticks",
+      "rpm_numbers",
+      "rpm_redline",
+      "needle_angle",
+      "speed_value",
+      "rpm_value",
+      "gear",
+      "telemetry_values",
+      "units",
+      "alerts",
+      "shift_led_state"
+    ],
+    "rpm_profiles": [
+      6000,
+      8000,
+      9000
+    ],
+    "fixed_scale_in_png": false
+  }
+}

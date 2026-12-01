@@ -1,0 +1,340 @@
+{
+  "stage": "SW5 PRE7D-B",
+  "pack": "OEM Sprite Pack",
+  "design_space": {
+    "width": 1920,
+    "height": 1080
+  },
+  "runtime_root": "assets/panels/oem",
+  "assets": [
+    {
+      "file": "oem_background.png",
+      "width": 1920,
+      "height": 1080,
+      "alpha": false,
+      "role": "full_canvas_background",
+      "runtime": true
+    },
+    {
+      "file": "oem_cluster_shell.png",
+      "width": 1920,
+      "height": 1080,
+      "alpha": true,
+      "role": "full_canvas_cluster_shell",
+      "runtime": true,
+      "dynamic_content_excluded": [
+        "ticks",
+        "numbers",
+        "redline",
+        "values",
+        "units",
+        "alerts"
+      ]
+    },
+    {
+      "file": "oem_header_shell.png",
+      "width": 1920,
+      "height": 190,
+      "alpha": true,
+      "role": "header_shell",
+      "runtime": true,
+      "dynamic_content_excluded": [
+        "source",
+        "online_state",
+        "warnings",
+        "text"
+      ]
+    },
+    {
+      "file": "oem_shift_housing.png",
+      "width": 760,
+      "height": 120,
+      "alpha": true,
+      "role": "shift_light_housing",
+      "runtime": true,
+      "dynamic_content_excluded": [
+        "led_state",
+        "rpm_thresholds"
+      ]
+    },
+    {
+      "file": "oem_main_gauge_face.png",
+      "width": 680,
+      "height": 680,
+      "alpha": true,
+      "role": "main_gauge_face",
+      "runtime": true,
+      "dynamic_content_excluded": [
+        "ticks",
+        "numbers",
+        "redline",
+        "needle",
+        "values",
+        "units"
+      ]
+    },
+    {
+      "file": "oem_main_gauge_ring.png",
+      "width": 720,
+      "height": 720,
+      "alpha": true,
+      "role": "main_gauge_ring",
+      "runtime": true,
+      "dynamic_content_excluded": [
+        "ticks",
+        "numbers",
+        "redline"
+      ]
+    },
+    {
+      "file": "oem_small_gauge_face.png",
+      "width": 240,
+      "height": 240,
+      "alpha": true,
+      "role": "small_gauge_face",
+      "runtime": true,
+      "dynamic_content_excluded": [
+        "ticks",
+        "numbers",
+        "redline",
+        "needle",
+        "values",
+        "units"
+      ]
+    },
+    {
+      "file": "oem_small_gauge_ring.png",
+      "width": 270,
+      "height": 270,
+      "alpha": true,
+      "role": "small_gauge_ring",
+      "runtime": true,
+      "dynamic_content_excluded": [
+        "ticks",
+        "numbers",
+        "redline"
+      ]
+    },
+    {
+      "file": "oem_center_display_frame.png",
+      "width": 380,
+      "height": 560,
+      "alpha": true,
+      "role": "center_multifunction_display_frame",
+      "runtime": true,
+      "dynamic_content_excluded": [
+        "gear",
+        "speed",
+        "odometer",
+        "trip",
+        "labels",
+        "units"
+      ]
+    },
+    {
+      "file": "oem_center_display_surface.png",
+      "width": 330,
+      "height": 510,
+      "alpha": true,
+      "role": "center_display_surface",
+      "runtime": true,
+      "dynamic_content_excluded": [
+        "all_text",
+        "all_values"
+      ]
+    },
+    {
+      "file": "oem_bottom_card_frame.png",
+      "width": 300,
+      "height": 154,
+      "alpha": true,
+      "role": "bottom_metric_card_9slice",
+      "runtime": true,
+      "nine_slice": {
+        "left": 24,
+        "top": 24,
+        "right": 24,
+        "bottom": 24
+      },
+      "dynamic_content_excluded": [
+        "label",
+        "value",
+        "unit",
+        "bar",
+        "icon"
+      ]
+    },
+    {
+      "file": "oem_status_chip.png",
+      "width": 240,
+      "height": 64,
+      "alpha": true,
+      "role": "status_chip_9slice",
+      "runtime": true,
+      "nine_slice": {
+        "left": 28,
+        "top": 28,
+        "right": 28,
+        "bottom": 28
+      },
+      "dynamic_content_excluded": [
+        "status_dot",
+        "status_text"
+      ]
+    },
+    {
+      "file": "oem_footer_strip.png",
+      "width": 1920,
+      "height": 82,
+      "alpha": true,
+      "role": "footer_strip",
+      "runtime": true,
+      "dynamic_content_excluded": [
+        "status",
+        "profile",
+        "errors",
+        "clock"
+      ]
+    },
+    {
+      "file": "oem_main_needle.png",
+      "width": 460,
+      "height": 48,
+      "alpha": true,
+      "role": "main_gauge_needle",
+      "runtime": true,
+      "pivot": {
+        "x": 44,
+        "y": 24
+      }
+    },
+    {
+      "file": "oem_small_needle.png",
+      "width": 190,
+      "height": 26,
+      "alpha": true,
+      "role": "small_gauge_needle",
+      "runtime": true,
+      "pivot": {
+        "x": 24,
+        "y": 13
+      }
+    },
+    {
+      "file": "oem_main_hub.png",
+      "width": 104,
+      "height": 104,
+      "alpha": true,
+      "role": "main_needle_hub",
+      "runtime": true
+    },
+    {
+      "file": "oem_small_hub.png",
+      "width": 62,
+      "height": 62,
+      "alpha": true,
+      "role": "small_needle_hub",
+      "runtime": true
+    },
+    {
+      "file": "oem_shift_led_off.png",
+      "width": 72,
+      "height": 72,
+      "alpha": true,
+      "role": "shift_led_off",
+      "runtime": true,
+      "dynamic_content_excluded": [
+        "activation_threshold"
+      ]
+    },
+    {
+      "file": "oem_shift_led_green.png",
+      "width": 72,
+      "height": 72,
+      "alpha": true,
+      "role": "shift_led_green",
+      "runtime": true,
+      "dynamic_content_excluded": [
+        "activation_threshold"
+      ]
+    },
+    {
+      "file": "oem_shift_led_yellow.png",
+      "width": 72,
+      "height": 72,
+      "alpha": true,
+      "role": "shift_led_yellow",
+      "runtime": true,
+      "dynamic_content_excluded": [
+        "activation_threshold"
+      ]
+    },
+    {
+      "file": "oem_shift_led_red.png",
+      "width": 72,
+      "height": 72,
+      "alpha": true,
+      "role": "shift_led_red",
+      "runtime": true,
+      "dynamic_content_excluded": [
+        "activation_threshold"
+      ]
+    },
+    {
+      "file": "oem_logo_plate.png",
+      "width": 360,
+      "height": 94,
+      "alpha": true,
+      "role": "logo_mount_plate",
+      "runtime": true,
+      "dynamic_content_excluded": [
+        "brand_text",
+        "panel_name"
+      ]
+    },
+    {
+      "file": "oem_glass_overlay.png",
+      "width": 1920,
+      "height": 1080,
+      "alpha": true,
+      "role": "full_canvas_glass_overlay",
+      "runtime": true
+    },
+    {
+      "file": "oem_vignette.png",
+      "width": 1920,
+      "height": 1080,
+      "alpha": true,
+      "role": "full_canvas_vignette",
+      "runtime": true
+    }
+  ],
+  "dynamic_contract": {
+    "must_be_drawn_by_code": [
+      "rpm_ticks",
+      "rpm_numbers",
+      "rpm_redline",
+      "rpm_needle_angle",
+      "speed_ticks",
+      "speed_numbers",
+      "speed_needle_angle",
+      "small_gauge_ticks",
+      "small_gauge_numbers",
+      "small_gauge_needle_angle",
+      "shift_led_state",
+      "gear",
+      "speed_value",
+      "rpm_value",
+      "telemetry_values",
+      "units",
+      "warnings",
+      "clock"
+    ],
+    "rpm_profiles": [
+      6000,
+      8000,
+      9000
+    ],
+    "fixed_scale_in_png": false
+  }
+}

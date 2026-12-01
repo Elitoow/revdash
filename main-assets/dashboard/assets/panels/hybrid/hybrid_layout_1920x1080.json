@@ -1,0 +1,194 @@
+{
+  "design_space": {
+    "width": 1920,
+    "height": 1080
+  },
+  "layers": [
+    {
+      "asset": "hybrid_background.png",
+      "x": 0,
+      "y": 0,
+      "w": 1920,
+      "h": 1080,
+      "z": 0
+    },
+    {
+      "asset": "hybrid_panel_shell.png",
+      "x": 0,
+      "y": 0,
+      "w": 1920,
+      "h": 1080,
+      "z": 10
+    },
+    {
+      "asset": "hybrid_header_shell.png",
+      "x": 0,
+      "y": 0,
+      "w": 1920,
+      "h": 175,
+      "z": 20
+    },
+    {
+      "asset": "hybrid_shift_housing.png",
+      "x": 610,
+      "y": 92,
+      "w": 700,
+      "h": 105,
+      "z": 30
+    },
+    {
+      "asset": "hybrid_tach_ring.png",
+      "x": 555,
+      "y": 170,
+      "w": 810,
+      "h": 810,
+      "z": 40
+    },
+    {
+      "asset": "hybrid_tach_face.png",
+      "x": 580,
+      "y": 195,
+      "w": 760,
+      "h": 760,
+      "z": 41
+    },
+    {
+      "asset": "hybrid_speed_surface.png",
+      "x": 740,
+      "y": 425,
+      "w": 440,
+      "h": 230,
+      "z": 50
+    },
+    {
+      "asset": "hybrid_gear_ring.png",
+      "x": 1335,
+      "y": 350,
+      "w": 250,
+      "h": 250,
+      "z": 50
+    },
+    {
+      "asset": "hybrid_gear_surface.png",
+      "x": 1360,
+      "y": 375,
+      "w": 200,
+      "h": 200,
+      "z": 51
+    },
+    {
+      "asset": "hybrid_card_primary.png",
+      "x": 55,
+      "y": 230,
+      "w": 360,
+      "h": 170,
+      "z": 45,
+      "channel": "boost"
+    },
+    {
+      "asset": "hybrid_card_primary.png",
+      "x": 55,
+      "y": 425,
+      "w": 360,
+      "h": 170,
+      "z": 45,
+      "channel": "afr"
+    },
+    {
+      "asset": "hybrid_card_secondary.png",
+      "x": 55,
+      "y": 620,
+      "w": 335,
+      "h": 150,
+      "z": 45,
+      "channel": "tps"
+    },
+    {
+      "asset": "hybrid_card_primary.png",
+      "x": 1505,
+      "y": 230,
+      "w": 360,
+      "h": 170,
+      "z": 45,
+      "channel": "clt"
+    },
+    {
+      "asset": "hybrid_card_secondary.png",
+      "x": 1530,
+      "y": 425,
+      "w": 335,
+      "h": 150,
+      "z": 45,
+      "channel": "iat"
+    },
+    {
+      "asset": "hybrid_card_primary.png",
+      "x": 1505,
+      "y": 600,
+      "w": 360,
+      "h": 170,
+      "z": 45,
+      "channel": "battery"
+    },
+    {
+      "asset": "hybrid_bottom_strip.png",
+      "x": 55,
+      "y": 805,
+      "w": 1810,
+      "h": 125,
+      "z": 60
+    },
+    {
+      "asset": "hybrid_footer_strip.png",
+      "x": 0,
+      "y": 1004,
+      "w": 1920,
+      "h": 76,
+      "z": 80
+    },
+    {
+      "asset": "hybrid_glass_sweep_left.png",
+      "x": 0,
+      "y": 0,
+      "w": 1920,
+      "h": 1080,
+      "z": 90
+    },
+    {
+      "asset": "hybrid_glass_sweep_right.png",
+      "x": 0,
+      "y": 0,
+      "w": 1920,
+      "h": 1080,
+      "z": 91
+    }
+  ],
+  "dynamic_anchors": {
+    "tach_center": {
+      "x": 960,
+      "y": 575
+    },
+    "speed_surface": {
+      "x": 740,
+      "y": 425,
+      "w": 440,
+      "h": 230
+    },
+    "gear_center": {
+      "x": 1460,
+      "y": 475
+    },
+    "shift_lights": {
+      "x": 635,
+      "y": 111,
+      "w": 650,
+      "h": 68
+    },
+    "bottom_strip": {
+      "x": 55,
+      "y": 805,
+      "w": 1810,
+      "h": 125
+    }
+  }
+}

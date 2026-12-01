@@ -1,0 +1,171 @@
+{
+  "design_space": {
+    "width": 1920,
+    "height": 1080
+  },
+  "layers": [
+    {
+      "asset": "oem_background.png",
+      "x": 0,
+      "y": 0,
+      "w": 1920,
+      "h": 1080,
+      "z": 0
+    },
+    {
+      "asset": "oem_cluster_shell.png",
+      "x": 0,
+      "y": 0,
+      "w": 1920,
+      "h": 1080,
+      "z": 10
+    },
+    {
+      "asset": "oem_header_shell.png",
+      "x": 0,
+      "y": 0,
+      "w": 1920,
+      "h": 190,
+      "z": 20
+    },
+    {
+      "asset": "oem_shift_housing.png",
+      "x": 580,
+      "y": 74,
+      "w": 760,
+      "h": 120,
+      "z": 30
+    },
+    {
+      "asset": "oem_main_gauge_ring.png",
+      "x": 160,
+      "y": 150,
+      "w": 720,
+      "h": 720,
+      "z": 40,
+      "channel": "rpm"
+    },
+    {
+      "asset": "oem_main_gauge_face.png",
+      "x": 180,
+      "y": 170,
+      "w": 680,
+      "h": 680,
+      "z": 41,
+      "channel": "rpm"
+    },
+    {
+      "asset": "oem_main_gauge_ring.png",
+      "x": 1040,
+      "y": 150,
+      "w": 720,
+      "h": 720,
+      "z": 40,
+      "channel": "speed"
+    },
+    {
+      "asset": "oem_main_gauge_face.png",
+      "x": 1060,
+      "y": 170,
+      "w": 680,
+      "h": 680,
+      "z": 41,
+      "channel": "speed"
+    },
+    {
+      "asset": "oem_center_display_frame.png",
+      "x": 770,
+      "y": 226,
+      "w": 380,
+      "h": 560,
+      "z": 50
+    },
+    {
+      "asset": "oem_small_gauge_ring.png",
+      "x": 10,
+      "y": 250,
+      "w": 270,
+      "h": 270,
+      "z": 40,
+      "channel": "clt"
+    },
+    {
+      "asset": "oem_small_gauge_ring.png",
+      "x": 10,
+      "y": 520,
+      "w": 270,
+      "h": 270,
+      "z": 40,
+      "channel": "oil"
+    },
+    {
+      "asset": "oem_small_gauge_ring.png",
+      "x": 1640,
+      "y": 250,
+      "w": 270,
+      "h": 270,
+      "z": 40,
+      "channel": "fuel"
+    },
+    {
+      "asset": "oem_small_gauge_ring.png",
+      "x": 1640,
+      "y": 520,
+      "w": 270,
+      "h": 270,
+      "z": 40,
+      "channel": "battery"
+    },
+    {
+      "asset": "oem_footer_strip.png",
+      "x": 0,
+      "y": 998,
+      "w": 1920,
+      "h": 82,
+      "z": 80
+    },
+    {
+      "asset": "oem_glass_overlay.png",
+      "x": 0,
+      "y": 0,
+      "w": 1920,
+      "h": 1080,
+      "z": 90
+    },
+    {
+      "asset": "oem_vignette.png",
+      "x": 0,
+      "y": 0,
+      "w": 1920,
+      "h": 1080,
+      "z": 100
+    }
+  ],
+  "dynamic_anchors": {
+    "rpm_center": {
+      "x": 520,
+      "y": 510
+    },
+    "speed_center": {
+      "x": 1400,
+      "y": 510
+    },
+    "center_display": {
+      "x": 770,
+      "y": 226,
+      "w": 380,
+      "h": 560
+    },
+    "shift_lights": {
+      "x": 610,
+      "y": 98,
+      "w": 700,
+      "h": 72
+    },
+    "bottom_cards": {
+      "y": 842,
+      "height": 154,
+      "count": 6
+    }
+  }
+}

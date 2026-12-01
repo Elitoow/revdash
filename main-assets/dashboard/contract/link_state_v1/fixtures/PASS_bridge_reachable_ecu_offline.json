@@ -1,0 +1,27 @@
+[
+  {
+    "at": 0,
+    "op": "create",
+    "expect": "CONNECTING"
+  },
+  {
+    "at": 200,
+    "op": "wireOffline",
+    "expect": "OFFLINE"
+  },
+  {
+    "at": 400,
+    "op": "good",
+    "expect": "RECOVERING"
+  },
+  {
+    "at": 600,
+    "op": "good",
+    "expect": "RECOVERING"
+  },
+  {
+    "at": 800,
+    "op": "good",
+    "expect": "ONLINE"
+  }
+]

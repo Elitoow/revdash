@@ -1,0 +1,102 @@
+[
+  {
+    "at": 0,
+    "op": "create",
+    "expect": "CONNECTING"
+  },
+  {
+    "at": 100,
+    "op": "good",
+    "expect": "CONNECTING",
+    "note": "startup good 1/2"
+  },
+  {
+    "at": 300,
+    "op": "good",
+    "expect": "ONLINE",
+    "note": "startup stable 2/2"
+  },
+  {
+    "at": 800,
+    "op": "tick",
+    "expect": "ONLINE",
+    "note": "age 500 <= 550"
+  },
+  {
+    "at": 900,
+    "op": "tick",
+    "expect": "STALE",
+    "note": "age 600 > 550"
+  },
+  {
+    "at": 1400,
+    "op": "tick",
+    "expect": "STALE",
+    "hold": true,
+    "note": "last-good still held"
+  },
+  {
+    "at": 2000,
+    "op": "tick",
+    "expect": "STALE",
+    "hold": false,
+    "note": "display hold expired"
+  },
+  {
+    "at": 4100,
+    "op": "tick",
+    "expect": "OFFLINE",
+    "note": "age 3800 > 3750"
+  },
+  {
+    "at": 4300,
+    "op": "good",
+    "expect": "RECOVERING",
+    "note": "recovery 1/3"
+  },
+  {
+    "at": 4500,
+    "op": "good",
+    "expect": "RECOVERING",
+    "note": "recovery 2/3"
+  },
+  {
+    "at": 4700,
+    "op": "good",
+    "expect": "ONLINE",
+    "note": "recovery stable 3/3"
+  },
+  {
+    "at": 4800,
+    "op": "wireOffline",
+    "expect": "STALE",
+    "note": "explicit ECU link false"
+  },
+  {
+    "at": 5000,
+    "op": "good",
+    "expect": "RECOVERING"
+  },
+  {
+    "at": 5200,
+    "op": "good",
+    "expect": "RECOVERING"
+  },
+  {
+    "at": 5400,
+    "op": "good",
+    "expect": "ONLINE"
+  },
+  {
+    "at": 5500,
+    "op": "contractReject",
+    "expect": "ONLINE",
+    "note": "one reject does not erase stable link"
+  },
+  {
+    "at": 6000,
+    "op": "tick",
+    "expect": "STALE",
+    "note": "reject did not refresh lastGood"
+  }
+]

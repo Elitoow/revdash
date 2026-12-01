@@ -1,0 +1,444 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#07131f" />
+  <title>PAVI Dash — Fullscreen Concept</title>
+  <style>
+    :root{
+      --bg:#06111b;
+      --panel:#0a1c2b;
+      --panel2:#0d2537;
+      --line:#244b63;
+      --text:#eef7ff;
+      --muted:#7f9db2;
+      --cyan:#22c7f2;
+      --green:#16d49b;
+      --yellow:#f2c84b;
+      --red:#ff6262;
+      --gap:10px;
+      --radius:16px;
+    }
+
+    *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+    html,body{margin:0;width:100%;height:100%;overflow:hidden;background:var(--bg);font-family:Inter,system-ui,Segoe UI,Roboto,Arial,sans-serif;color:var(--text)}
+    body{
+      background:
+        radial-gradient(circle at 50% -20%, #0b3654 0%, #071a2a 34%, #06111b 70%);
+    }
+
+    .app{
+      position:relative;
+      width:100vw;
+      height:100dvh;
+      padding:10px;
+      overflow:hidden;
+    }
+
+    .dash{
+      display:grid;
+      width:100%;
+      height:100%;
+      gap:var(--gap);
+      grid-template-columns:repeat(12,1fr);
+      grid-template-rows:repeat(6,1fr);
+    }
+
+    .widget{
+      min-width:0;
+      min-height:0;
+      position:relative;
+      border:1px solid rgba(78,143,182,.46);
+      border-radius:var(--radius);
+      background:linear-gradient(180deg,rgba(13,37,55,.96),rgba(7,25,39,.96));
+      box-shadow:
+        inset 0 1px rgba(255,255,255,.03),
+        0 8px 24px rgba(0,0,0,.16);
+      padding:clamp(10px,1.4vw,18px);
+      overflow:hidden;
+    }
+
+    .widget::after{
+      content:"";
+      position:absolute;
+      inset:auto 0 0 0;
+      height:2px;
+      background:linear-gradient(90deg,transparent,var(--cyan),transparent);
+      opacity:.2;
+    }
+
+    .label{
+      color:#9ab8cb;
+      letter-spacing:.14em;
+      text-transform:uppercase;
+      font-size:clamp(11px,1.15vw,18px);
+      font-weight:700;
+      white-space:nowrap;
+    }
+
+    .value-row{
+      display:flex;
+      align-items:baseline;
+      gap:.35em;
+      margin-top:.12em;
+    }
+
+    .value{
+      font-size:clamp(30px,5vw,78px);
+      font-weight:800;
+      letter-spacing:-.055em;
+      line-height:1;
+      font-variant-numeric:tabular-nums;
+      text-shadow:0 0 28px rgba(34,199,242,.14);
+    }
+
+    .unit{
+      color:#91a9b9;
+      font-size:clamp(12px,1.4vw,23px);
+      font-weight:700;
+    }
+
+    .sub{
+      position:absolute;
+      left:clamp(10px,1.4vw,18px);
+      bottom:clamp(9px,1.2vw,16px);
+      color:#6f8da1;
+      font-size:clamp(10px,.95vw,14px);
+      letter-spacing:.06em;
+    }
+
+    .bar{
+      position:absolute;
+      left:clamp(10px,1.4vw,18px);
+      right:clamp(10px,1.4vw,18px);
+      bottom:clamp(9px,1.15vw,15px);
+      height:5px;
+      border-radius:99px;
+      background:#153447;
+      overflow:hidden;
+    }
+
+    .bar > i{
+      display:block;
+      height:100%;
+      width:50%;
+      border-radius:inherit;
+      background:linear-gradient(90deg,var(--cyan),var(--green));
+    }
+
+    .rpm{
+      grid-column:1 / span 6;
+      grid-row:1 / span 3;
+      padding-top:clamp(52px,7vw,92px);
+      border-color:rgba(34,199,242,.75);
+      box-shadow:inset 0 0 50px rgba(34,199,242,.055),0 8px 24px rgba(0,0,0,.16);
+    }
+    .rpm .value{font-size:clamp(70px,12vw,190px)}
+    .rpm .label{font-size:clamp(13px,1.4vw,22px)}
+    .rpm::before{
+      content:"";
+      position:absolute;
+      left:0;top:0;width:46%;height:4px;
+      background:var(--cyan);
+      box-shadow:0 0 20px var(--cyan);
+    }
+
+    .map{grid-column:7 / span 3;grid-row:1 / span 2}
+    .clt{grid-column:10 / span 3;grid-row:1 / span 2}
+    .afr{grid-column:7 / span 3;grid-row:3 / span 2}
+    .bat{grid-column:10 / span 3;grid-row:3 / span 2}
+    .tps{grid-column:1 / span 3;grid-row:4 / span 2}
+    .iat{grid-column:4 / span 3;grid-row:4 / span 2}
+    .speed{grid-column:7 / span 3;grid-row:5 / span 2}
+    .adv{grid-column:10 / span 3;grid-row:5 / span 2}
+    .sync{grid-column:1 / span 3;grid-row:6 / span 1}
+    .mode{grid-column:4 / span 3;grid-row:6 / span 1}
+
+    .compact .value{font-size:clamp(25px,3.8vw,58px)}
+    .compact .label{font-size:clamp(10px,.95vw,14px)}
+    .compact{display:flex;flex-direction:column;justify-content:center}
+
+    .floating{
+      position:absolute;
+      z-index:20;
+      top:calc(14px + env(safe-area-inset-top));
+      display:flex;
+      gap:8px;
+      align-items:center;
+    }
+    .floating.left{left:calc(14px + env(safe-area-inset-left))}
+    .floating.right{right:calc(14px + env(safe-area-inset-right))}
+
+    .top-btn{
+      border:1px solid #507b96;
+      background:rgba(5,22,34,.82);
+      color:var(--text);
+      font-weight:800;
+      letter-spacing:.02em;
+      border-radius:14px;
+      min-height:50px;
+      padding:0 18px;
+      display:flex;
+      align-items:center;
+      gap:10px;
+      backdrop-filter:blur(10px);
+      box-shadow:0 8px 24px rgba(0,0,0,.24);
+      cursor:pointer;
+      font-size:clamp(13px,1.15vw,18px);
+    }
+
+    .top-btn.primary{border-color:#2c86ba;color:#dff6ff}
+    .top-btn:hover{background:rgba(11,41,59,.96)}
+    .top-btn:active{transform:translateY(1px)}
+
+    .demo{
+      position:absolute;
+      z-index:10;
+      left:50%;
+      top:18px;
+      transform:translateX(-50%);
+      padding:7px 12px;
+      border-radius:999px;
+      border:1px solid rgba(77,124,150,.45);
+      background:rgba(5,18,29,.58);
+      color:#6f91a6;
+      font-size:11px;
+      letter-spacing:.15em;
+      text-transform:uppercase;
+      backdrop-filter:blur(8px);
+      pointer-events:none;
+    }
+
+    .drawer{
+      position:absolute;
+      z-index:40;
+      top:0;bottom:0;
+      width:min(360px,88vw);
+      background:#071724;
+      border-right:1px solid #244b63;
+      box-shadow:20px 0 50px rgba(0,0,0,.34);
+      padding:24px 18px;
+      transform:translateX(-105%);
+      transition:.22s ease;
+    }
+    .drawer.open{transform:translateX(0)}
+    .drawer h2{margin:58px 0 18px;font-size:20px}
+    .drawer button{
+      width:100%;
+      border:1px solid #284c62;
+      background:#0b2232;
+      color:#dcebf4;
+      border-radius:12px;
+      padding:14px;
+      text-align:left;
+      margin:5px 0;
+      font-weight:700;
+      cursor:pointer;
+    }
+
+    .editbar{
+      position:absolute;
+      z-index:30;
+      left:50%;
+      bottom:calc(14px + env(safe-area-inset-bottom));
+      transform:translate(-50%,140%);
+      display:flex;
+      gap:8px;
+      padding:8px;
+      border:1px solid #31596f;
+      background:rgba(5,19,30,.9);
+      border-radius:16px;
+      backdrop-filter:blur(10px);
+      transition:.22s ease;
+      box-shadow:0 12px 30px rgba(0,0,0,.3);
+    }
+    .app.editing .editbar{transform:translate(-50%,0)}
+    .editbar button{
+      border:1px solid #31596f;background:#0b2232;color:white;
+      border-radius:10px;padding:11px 15px;font-weight:700;cursor:pointer
+    }
+
+    .app.editing .widget{
+      outline:1px dashed rgba(34,199,242,.6);
+      outline-offset:-5px;
+      cursor:move;
+    }
+
+    .toast{
+      position:absolute;z-index:100;left:50%;bottom:88px;transform:translateX(-50%) translateY(20px);
+      background:#0d2537;border:1px solid #39677e;border-radius:12px;padding:10px 14px;
+      opacity:0;pointer-events:none;transition:.18s ease;font-size:13px;color:#dcebf4
+    }
+    .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+    @media (max-width:800px){
+      .app{padding:6px}
+      .dash{gap:6px}
+      .widget{border-radius:12px}
+      .top-btn{min-height:44px;padding:0 12px}
+      .demo{top:13px}
+    }
+
+    @media (orientation:portrait){
+      .dash{
+        grid-template-columns:repeat(6,1fr);
+        grid-template-rows:repeat(10,1fr);
+      }
+      .rpm{grid-column:1 / span 6;grid-row:1 / span 3}
+      .map{grid-column:1 / span 3;grid-row:4 / span 2}
+      .clt{grid-column:4 / span 3;grid-row:4 / span 2}
+      .afr{grid-column:1 / span 3;grid-row:6 / span 2}
+      .bat{grid-column:4 / span 3;grid-row:6 / span 2}
+      .tps{grid-column:1 / span 2;grid-row:8 / span 2}
+      .iat{grid-column:3 / span 2;grid-row:8 / span 2}
+      .speed{grid-column:5 / span 2;grid-row:8 / span 2}
+      .adv{grid-column:1 / span 2;grid-row:10 / span 1}
+      .sync{grid-column:3 / span 2;grid-row:10 / span 1}
+      .mode{grid-column:5 / span 2;grid-row:10 / span 1}
+      .floating{top:10px}
+      .demo{display:none}
+    }
+  </style>
+</head>
+<body>
+  <main class="app" id="app">
+    <div class="demo">SIMULAÇÃO • LAYOUT BLOQUEADO</div>
+
+    <div class="floating left">
+      <button class="top-btn" id="menuBtn">☰ <span>MENU</span></button>
+    </div>
+
+    <div class="floating right">
+      <button class="top-btn primary" id="tuneBtn">⚙ <span>ACERTO</span></button>
+    </div>
+
+    <section class="dash">
+      <article class="widget rpm">
+        <div class="label">RPM</div>
+        <div class="value-row"><div class="value" id="rpm">3420</div></div>
+        <div class="sub">MOTOR • ONLINE</div>
+      </article>
+
+      <article class="widget map">
+        <div class="label">MAP</div>
+        <div class="value-row"><div class="value" id="map">98</div><div class="unit">kPa</div></div>
+        <div class="bar"><i style="width:62%"></i></div>
+      </article>
+
+      <article class="widget clt">
+        <div class="label">CLT</div>
+        <div class="value-row"><div class="value" id="clt">91</div><div class="unit">°C</div></div>
+        <div class="bar"><i style="width:70%"></i></div>
+      </article>
+
+      <article class="widget afr">
+        <div class="label">AFR / LAMBDA</div>
+        <div class="value-row"><div class="value" id="afr">0.92</div><div class="unit">λ</div></div>
+        <div class="bar"><i style="width:55%"></i></div>
+      </article>
+
+      <article class="widget bat">
+        <div class="label">BATERIA</div>
+        <div class="value-row"><div class="value" id="bat">13.7</div><div class="unit">V</div></div>
+        <div class="bar"><i style="width:78%"></i></div>
+      </article>
+
+      <article class="widget tps">
+        <div class="label">TPS</div>
+        <div class="value-row"><div class="value" id="tps">23</div><div class="unit">%</div></div>
+        <div class="bar"><i style="width:23%"></i></div>
+      </article>
+
+      <article class="widget iat">
+        <div class="label">IAT</div>
+        <div class="value-row"><div class="value" id="iat">34</div><div class="unit">°C</div></div>
+        <div class="bar"><i style="width:42%"></i></div>
+      </article>
+
+      <article class="widget speed">
+        <div class="label">VELOCIDADE</div>
+        <div class="value-row"><div class="value" id="speed">72</div><div class="unit">km/h</div></div>
+        <div class="bar"><i style="width:46%"></i></div>
+      </article>
+
+      <article class="widget adv">
+        <div class="label">AVANÇO</div>
+        <div class="value-row"><div class="value" id="adv">18</div><div class="unit">°</div></div>
+        <div class="bar"><i style="width:38%"></i></div>
+      </article>
+
+      <article class="widget compact sync">
+        <div class="label">SYNC</div>
+        <div class="value-row"><div class="value" style="color:var(--green)">OK</div></div>
+      </article>
+
+      <article class="widget compact mode">
+        <div class="label">MODO</div>
+        <div class="value-row"><div class="value" style="font-size:clamp(20px,3vw,44px)">STREET</div></div>
+      </article>
+    </section>
+
+    <aside class="drawer" id="drawer">
+      <h2>PAVI</h2>
+      <button id="closeMenu">← Voltar ao painel</button>
+      <button>Diagnóstico</button>
+      <button>Configuração</button>
+      <button id="editBtn">Editar painel</button>
+      <button>Perfis de painel</button>
+      <button>Comunicação</button>
+    </aside>
+
+    <div class="editbar">
+      <button>+ Módulo</button>
+      <button>Janelas</button>
+      <button>Desfazer</button>
+      <button>Salvar</button>
+      <button id="finishEdit">Concluir</button>
+    </div>
+
+    <div class="toast" id="toast">Ação</div>
+  </main>
+
+  <script>
+    const app = document.getElementById('app');
+    const drawer = document.getElementById('drawer');
+    const toast = document.getElementById('toast');
+
+    const say = (msg) => {
+      toast.textContent = msg;
+      toast.classList.add('show');
+      clearTimeout(window.__toast);
+      window.__toast = setTimeout(()=>toast.classList.remove('show'), 1500);
+    };
+
+    document.getElementById('menuBtn').onclick = () => drawer.classList.add('open');
+    document.getElementById('closeMenu').onclick = () => drawer.classList.remove('open');
+
+    document.getElementById('editBtn').onclick = () => {
+      drawer.classList.remove('open');
+      app.classList.add('editing');
+      document.querySelector('.demo').textContent = 'MODO EDIÇÃO';
+    };
+
+    document.getElementById('finishEdit').onclick = () => {
+      app.classList.remove('editing');
+      document.querySelector('.demo').textContent = 'SIMULAÇÃO • LAYOUT BLOQUEADO';
+      say('Layout salvo');
+    };
+
+    document.getElementById('tuneBtn').onclick = () => {
+      say('ACERTO — abriria VE / Ignição / Sensores');
+    };
+
+    // Pequena simulação para o conceito parecer vivo.
+    setInterval(() => {
+      const rpm = 3300 + Math.round(Math.sin(Date.now()/900)*180);
+      document.getElementById('rpm').textContent = rpm;
+      document.getElementById('map').textContent = 96 + Math.round(Math.sin(Date.now()/1500)*4);
+      document.getElementById('bat').textContent = (13.7 + Math.sin(Date.now()/1800)*0.08).toFixed(1);
+      document.getElementById('afr').textContent = (0.92 + Math.sin(Date.now()/1200)*0.02).toFixed(2);
+    }, 350);
+  </script>
+</body>
+</html>

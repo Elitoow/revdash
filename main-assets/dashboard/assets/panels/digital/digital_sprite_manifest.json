@@ -1,0 +1,305 @@
+{
+  "stage": "SW5 PRE7D-F HF3 R1",
+  "panel": "digital",
+  "version": "HF3 R1",
+  "design_direction": {
+    "background_material": "matte_carbon_fiber_preview_fidelity",
+    "rpm_display_type": "segmented_horizontal_bar_graph_preview_fidelity",
+    "center_cluster": "preview_fidelity_balanced",
+    "shift_light": "removed",
+    "visual_goal": "match_approved_preview_more_closely"
+  },
+  "dynamic_contract": {
+    "fixed_scale_in_png": false,
+    "rpm_scale_runtime_driven": true,
+    "supports_rpm_max_variants": [
+      6000,
+      8000,
+      9000
+    ]
+  },
+  "assets": [
+    {
+      "file": "digital_alert_frame.png",
+      "width": 420,
+      "height": 90,
+      "alpha": true,
+      "role": "dynamic_alert_frame",
+      "runtime": true,
+      "nine_slice": {
+        "left": 22,
+        "top": 20,
+        "right": 22,
+        "bottom": 20
+      }
+    },
+    {
+      "file": "digital_arc_bezel.png",
+      "width": 1480,
+      "height": 240,
+      "alpha": true,
+      "role": "segmented_rpm_graph_static_frame",
+      "runtime": true,
+      "dynamic_content_excluded": [
+        "active_bars",
+        "rpm_scale",
+        "rpm_labels",
+        "rpm_redline",
+        "rpm_marker",
+        "rpm_max"
+      ]
+    },
+    {
+      "file": "digital_arc_glass.png",
+      "width": 1480,
+      "height": 240,
+      "alpha": true,
+      "role": "rpm_graph_glass",
+      "runtime": true,
+      "dynamic_content_excluded": [
+        "graph_values",
+        "rpm_scale",
+        "rpm_redline"
+      ]
+    },
+    {
+      "file": "digital_background.png",
+      "width": 1920,
+      "height": 1080,
+      "alpha": true,
+      "role": "matte_carbon_fiber_background",
+      "runtime": true
+    },
+    {
+      "file": "digital_bar_track.png",
+      "width": 1224,
+      "height": 120,
+      "alpha": true,
+      "role": "metric_bar_track",
+      "runtime": true,
+      "nine_slice": {
+        "left": 8,
+        "top": 7,
+        "right": 8,
+        "bottom": 7
+      },
+      "dynamic_content_excluded": [
+        "fill",
+        "marker",
+        "thresholds"
+      ]
+    },
+    {
+      "file": "digital_bottom_card.png",
+      "width": 310,
+      "height": 120,
+      "alpha": true,
+      "role": "bottom_metric_card",
+      "runtime": true,
+      "nine_slice": {
+        "left": 26,
+        "top": 22,
+        "right": 26,
+        "bottom": 22
+      },
+      "dynamic_content_excluded": [
+        "label",
+        "value",
+        "unit",
+        "bar",
+        "icon"
+      ]
+    },
+    {
+      "file": "digital_center_frame.png",
+      "width": 940,
+      "height": 410,
+      "alpha": true,
+      "role": "preview_fidelity_center_frame",
+      "runtime": true,
+      "dynamic_content_excluded": [
+        "speed",
+        "gear",
+        "numeric_rpm",
+        "mode",
+        "values"
+      ]
+    },
+    {
+      "file": "digital_center_surface.png",
+      "width": 880,
+      "height": 350,
+      "alpha": true,
+      "role": "preview_fidelity_center_surface",
+      "runtime": true,
+      "dynamic_content_excluded": [
+        "all_text",
+        "all_values"
+      ]
+    },
+    {
+      "file": "digital_footer_strip.png",
+      "width": 1920,
+      "height": 85,
+      "alpha": true,
+      "role": "footer_strip",
+      "runtime": true
+    },
+    {
+      "file": "digital_gear_plate.png",
+      "width": 360,
+      "height": 350,
+      "alpha": true,
+      "role": "gear_plate",
+      "runtime": true,
+      "dynamic_content_excluded": [
+        "gear",
+        "mode",
+        "warning"
+      ]
+    },
+    {
+      "file": "digital_glass_sweep_left.png",
+      "width": 1920,
+      "height": 1080,
+      "alpha": true,
+      "role": "glass_sweep_left",
+      "runtime": true
+    },
+    {
+      "file": "digital_glass_sweep_right.png",
+      "width": 1920,
+      "height": 1080,
+      "alpha": true,
+      "role": "glass_sweep_right",
+      "runtime": true
+    },
+    {
+      "file": "digital_header_shell.png",
+      "width": 1920,
+      "height": 180,
+      "alpha": true,
+      "role": "header_shell",
+      "runtime": true
+    },
+    {
+      "file": "digital_icon_plate.png",
+      "width": 64,
+      "height": 64,
+      "alpha": true,
+      "role": "metric_icon_plate",
+      "runtime": true
+    },
+    {
+      "file": "digital_led_green.png",
+      "width": 36,
+      "height": 24,
+      "alpha": true,
+      "role": "indicator_green",
+      "runtime": true
+    },
+    {
+      "file": "digital_led_off.png",
+      "width": 36,
+      "height": 24,
+      "alpha": true,
+      "role": "indicator_off",
+      "runtime": true
+    },
+    {
+      "file": "digital_led_red.png",
+      "width": 36,
+      "height": 24,
+      "alpha": true,
+      "role": "indicator_red",
+      "runtime": true
+    },
+    {
+      "file": "digital_led_yellow.png",
+      "width": 36,
+      "height": 24,
+      "alpha": true,
+      "role": "indicator_yellow",
+      "runtime": true
+    },
+    {
+      "file": "digital_logo_plate.png",
+      "width": 320,
+      "height": 100,
+      "alpha": true,
+      "role": "logo_plate",
+      "runtime": true
+    },
+    {
+      "file": "digital_panel_shell.png",
+      "width": 1920,
+      "height": 1080,
+      "alpha": true,
+      "role": "panel_shell",
+      "runtime": true
+    },
+    {
+      "file": "digital_side_card_primary.png",
+      "width": 390,
+      "height": 150,
+      "alpha": true,
+      "role": "side_metric_card_primary",
+      "runtime": true,
+      "nine_slice": {
+        "left": 32,
+        "top": 28,
+        "right": 32,
+        "bottom": 28
+      },
+      "dynamic_content_excluded": [
+        "label",
+        "value",
+        "unit",
+        "bar",
+        "icon"
+      ]
+    },
+    {
+      "file": "digital_side_card_secondary.png",
+      "width": 390,
+      "height": 150,
+      "alpha": true,
+      "role": "side_metric_card_secondary",
+      "runtime": true,
+      "nine_slice": {
+        "left": 30,
+        "top": 26,
+        "right": 30,
+        "bottom": 26
+      },
+      "dynamic_content_excluded": [
+        "label",
+        "value",
+        "unit",
+        "bar",
+        "icon"
+      ]
+    },
+    {
+      "file": "digital_status_chip.png",
+      "width": 250,
+      "height": 60,
+      "alpha": true,
+      "role": "status_chip",
+      "runtime": true,
+      "nine_slice": {
+        "left": 22,
+        "top": 20,
+        "right": 22,
+        "bottom": 20
+      },
+      "dynamic_content_excluded": [
+        "status_dot",
+        "status_text"
+      ]
+    }
+  ],
+  "runtime_fidelity_stage": "SW5 PRE7D-G HF2",
+  "runtime_visual_reference": "PAVI_DIGITAL_PRE7D_G_HF2_TARGET_REFERENCE.png",
+  "glass_sweeps_enabled": false
+}

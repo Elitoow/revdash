@@ -1,0 +1,19 @@
+id,name,category,public_candidate,status,telemetry_scope,notes
+WEB-01,OEM,main,true,FUNCTIONAL_DEMO,shared_main_simulation,Canvas dashboard mode
+WEB-02,HYBRID,main,true,FUNCTIONAL_DEMO,shared_main_simulation,Canvas dashboard mode
+WEB-03,DIGITAL,main,true,FUNCTIONAL_DEMO,shared_main_simulation,Canvas dashboard mode
+WEB-04,SPORT,main,true,FUNCTIONAL_DEMO,shared_main_simulation,Canvas dashboard mode
+WEB-05,ECO,main,true,FUNCTIONAL_DEMO,shared_main_simulation,Canvas dashboard mode
+WEB-06,LEG V2,main,true,FUNCTIONAL_DEMO,shared_main_simulation,Canvas dashboard mode
+WEB-07,LEG V3,main,true,FUNCTIONAL_DEMO,shared_main_simulation,Canvas dashboard mode
+WEB-08,RUA,main,false,EXCLUDED,none,Sprite redistribution rights unresolved
+TOOL-01,Diagnostics / Oficina,engineering,true,PARTIAL_VISUAL_TOOL,shared_main_simulation,Read-only visual surface
+TOOL-02,Datalog / Telemetry,engineering,true,PARTIAL_VISUAL_TOOL,shared_main_simulation,Visual local history; CSV export not validated/claimed
+TOOL-03,Dashboard Studio / Modular,engineering,true,VIEW_ONLY_PREVIEW,shared_main_simulation,View-only historical preview; add/remove/reposition/property editing and save/restore not implemented or validated
+HIST-01,PAVI Dash P0 Road,heritage,false,EXCLUDED,none,Private network details and live telemetry endpoint in source
+HIST-04,PAVI Dash P0.1 Standalone,heritage,true,ISOLATED_VISUAL_PROTOTYPE,independent,Loaded in isolated route; own historical animation/state
+HIST-06,Fullscreen Concept,heritage,true,ISOLATED_VISUAL_PROTOTYPE,independent,Loaded in isolated route; own historical animation/state
+HIST-07,Dash Demo Orbit,heritage,false,WITHHELD_RIGHTS_REVIEW,none,29 unique embedded 165x165 PNG images lacked identifiable license or attribution; prototype omitted
+DESKTOP,Desktop Street/Sport/Economy/Workshop,desktop,false,EXCLUDED,none,Not fully validated; map/location image excluded
+CONCEPT-A,PAVI Dash 2.0 Concept A,concept,false,EXCLUDED,none,Redistribution authorization unclear
+FIGMA-PENPOT,Figma/Penpot source boards,design_source,false,EXCLUDED,none,Redistribution rights unclear
