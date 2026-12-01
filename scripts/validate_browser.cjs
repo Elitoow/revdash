@@ -2,6 +2,7 @@ const { chromium } = require("playwright");
 const fs = require("node:fs/promises");
 
 const baseUrl = process.env.REVDASH_URL || "http://127.0.0.1:8765/revdash/";
+const baseOrigin = new URL(baseUrl).origin;
 const captureDir = process.env.REVDASH_CAPTURE_DIR || "captures";
 const sizes = [[1920,1080],[1366,768],[1280,720],[800,480],[844,390],[390,844]];
 
@@ -14,7 +15,7 @@ const sizes = [[1920,1080],[1366,768],[1280,720],[800,480],[844,390],[390,844]];
   page.on("console", message => { if (message.type() === "error") errors.push(message.text()); });
   page.on("request", request => {
     const url = new URL(request.url());
-    if (!["127.0.0.1", "localhost"].includes(url.hostname)) externalRequests.push(request.url());
+    if (url.origin !== baseOrigin) externalRequests.push(request.url());
     if (url.pathname.includes("/api/telemetry")) telemetryRequests.push(request.url());
   });
   page.on("response", response => { if (response.status() >= 400) responseFailures.push({ status: response.status(), url: response.url() }); });

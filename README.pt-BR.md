@@ -23,7 +23,9 @@ Acesse `http://127.0.0.1:8000/`. A versão pública permanece em modo DEMO mesmo
 
 ## GitHub Pages
 
-O site usa caminhos relativos e foi preparado para funcionar sob `/revdash/` como site estático de projeto no GitHub Pages. `.github/workflows/pages-manual.yml` contém um workflow de publicação manual, separado do CI.
+Demonstração: [https://elitoow.github.io/revdash/](https://elitoow.github.io/revdash/).
+
+O site usa caminhos relativos e funciona sob `/revdash/` como site estático de projeto no GitHub Pages. `.github/workflows/pages-manual.yml` contém um workflow de publicação manual, separado do CI.
 
 ## Verificações
 

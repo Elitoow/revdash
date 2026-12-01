@@ -23,7 +23,9 @@ Open `http://127.0.0.1:8000/`. The public app remains in DEMO mode even if opene
 
 ## GitHub Pages
 
-The site uses relative paths and is designed to work under `/revdash/` as a static GitHub Pages project site. `.github/workflows/pages-manual.yml` contains a manual deployment workflow, separate from CI.
+Live demo: [https://elitoow.github.io/revdash/](https://elitoow.github.io/revdash/).
+
+The site uses relative paths and runs under `/revdash/` as a static GitHub Pages project site. `.github/workflows/pages-manual.yml` contains a manual deployment workflow, separate from CI.
 
 ## Checks
 
