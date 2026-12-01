@@ -82,4 +82,4 @@ const sizes = [[1920,1080],[1366,768],[1280,720],[800,480],[844,390],[390,844]];
   await browser.close();
   console.log(JSON.stringify(result, null, 2));
   if (result.httpStatus !== 200 || result.dashboardCount !== 7 || result.viewports.some(v => v.overflow) || errors.length || externalRequests.length || telemetryRequests.length || responseFailures.length || datalogCanvas !== 1 || tools.some(t => t.canvas !== 1) || heritage.some(h => !h.loaded) || storedPanel !== "legacy3" || restoredPanel !== "legacy3" || demoFrames[0] === demoFrames[1] || forcedDemoMode !== "DEMO" || liveToggleCount !== 0 || !staleEndpointWasNotUsed) process.exitCode = 1;
-})().catch(error => { console.error(error); process.exitCode = 1; });
+})().catch(error => { console.error(error); process.exit(1); });
