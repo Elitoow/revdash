@@ -1,5 +1,7 @@
 # RevDash
 
+![RevDash Automotive Dashboard Library](assets/revdash-preview.png)
+
 RevDash is an experimental library of historical automotive dashboard designs. Its public demonstration uses simulated telemetry only. It is not an ECU, firmware, certified instrument cluster, or vehicle validated system.
 
 ## What is included
