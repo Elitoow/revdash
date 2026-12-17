@@ -42,6 +42,14 @@ Browser validation uses Chromium with Playwright; see `docs/TEST_RESULTS.md` for
 
 The project was developed predominantly with Codex under the owner's direction, according to the owner. Available records do not assign every historical line or asset individually. The MIT license in this repository applies only to the included material authorized for redistribution. See `docs/PROVENANCE_AND_LICENSE_REVIEW.md` and `docs/FINAL_ASSET_LICENSE_REVIEW.md`; withheld and excluded material is not covered.
 
+## Project History
+
+- **Public release:** repository created 2026-12-01.
+- **Lineage:** This release includes an isolated historical prototype, PAVI Dash P0.1. The reported July 2026 date is not yet verified.
+- **Last verified push:** 2026-12-16. Status: experimental.
+- **Development and AI assistance:** Most code was generated with AI coding assistants (including Codex, ChatGPT and Claude) under the owner's direction; some parts were written by the owner. Line-by-line authorship is not claimed. Owner's contribution: requirements, technical direction, domain knowledge, testing, quality evaluation, integration and decisions.
+- **Limits:** Experimental; limitations and negative results are kept in the docs.
+
 ## Language
 
 Brazilian Portuguese: [README.pt-BR.md](README.pt-BR.md).

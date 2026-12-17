@@ -31,3 +31,11 @@ The owner explicitly authorized MIT for material in this public candidate whose 
 ## Static security review
 
 The public dashboard transport was removed: no `fetch`, XMLHttpRequest, WebSocket, telemetry endpoint, or endpoint setting remains in the selected main runtime. Demo mode is constant, and legacy settings are loaded through an allowlist. The Orbit data-URI assets are absent from this release. A separate final scan is recorded in `FINAL_ASSET_LICENSE_REVIEW.md`.
+
+## Project History
+
+- **Public release:** repository created 2026-12-01.
+- **Lineage:** This release includes an isolated historical prototype, PAVI Dash P0.1. The reported July 2026 date is not yet verified.
+- **Last verified push:** 2026-12-16. Status: experimental.
+- **Development and AI assistance:** Most code was generated with AI coding assistants (including Codex, ChatGPT and Claude) under the owner's direction; some parts were written by the owner. Line-by-line authorship is not claimed. Owner's contribution: requirements, technical direction, domain knowledge, testing, quality evaluation, integration and decisions.
+- **Limits:** Experimental; limitations and negative results are kept in the docs.
